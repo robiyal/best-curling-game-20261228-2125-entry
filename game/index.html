@@ -75,6 +75,30 @@
   .preview-row:nth-child(odd) { background: rgba(87,183,214,.14); }
   .preview-row.selected { background: rgba(255,209,102,.28); outline: 1.5px solid #ffd166; }
   .preview-row b { color: #ffd166; text-align: right; }
+  #decision-board { position: absolute; top: 104px; left: 16px; right: 16px; bottom: 126px;
+    display: none; grid-template-columns: 48% 52%; gap: 14px; pointer-events: auto; }
+  #hud[data-phase="choose"] #decision-board { display: grid; }
+  #hud[data-phase="choose"] .rail, #hud[data-phase="choose"] #catalogue-chip, #hud[data-phase="choose"] #score-strip,
+  #hud[data-phase="choose"] #shot-cards, #hud[data-phase="choose"] #shot-preview { display: none !important; }
+  #decision-plan { background: rgba(7,30,48,.96); border: 3px solid #57b7d6; border-radius: 16px;
+    padding: 10px 14px; display: flex; flex-direction: column; align-items: center; }
+  #decision-plan h3 { color: #ffd166; font-size: 19px; letter-spacing: 1px; margin-bottom: 4px; }
+  #decision-plan { min-height: 0; overflow: hidden; }
+  #decision-plan svg { height: calc(100% - 34px); width: 100%; }
+  #decision-cards { display: flex; flex-direction: column; gap: 10px; }
+  .decision-card { position: relative; flex: 1; min-height: 0; overflow: hidden; text-align: left; cursor: pointer; color: #fff;
+    background: rgba(9,38,60,.96); border: 4px solid var(--plan); border-radius: 16px; padding: 10px 18px; }
+  .decision-card.selected { background: rgba(84,58,8,.97); box-shadow: 0 0 0 3px #fff inset; }
+  .decision-card small { color: var(--plan); font-weight: 900; letter-spacing: 1.5px; font-size: 15px; }
+  .decision-card b { display: inline; font-size: 29px; margin-left: 10px; }
+  .decision-card strong { display: block; color: #ffd166; font-size: 23px; line-height: 1.1; }
+  .decision-card span { display: block; font-size: 14.5px; font-weight: 800; color: #d7eef8; margin-top: 2px; }
+  .decision-card .decision-sim { color: #2ec4b6; font-size: 15.5px; }
+  .decision-card em { position: absolute; top: 10px; right: 14px; width: 38px; height: 38px; border-radius: 50%;
+    background: #2ec4b6; color: #063; font-style: normal; font-weight: 900; font-size: 25px;
+    display: grid; place-items: center; }
+  #decision-throw { height: 46px; flex: none; border: 3px solid #ffd166; border-radius: 14px; cursor: pointer;
+    background: linear-gradient(180deg,#c2410c,#7a2d08); color: #fff; font-size: 24px; font-weight: 900; letter-spacing: .5px; }
   #result-table { position: absolute; right: 14px; top: 196px; width: 300px;
     background: rgba(7,30,48,.95); border: 3px solid #ffd166; border-radius: 14px;
     padding: 12px 16px; display: none; }
@@ -156,7 +180,7 @@
 <div id="stage">
   <canvas id="rink" width="1280" height="720"></canvas>
   <div id="hud"></div>
-  <div id="help">Mouse aim · hold + release throw · SPACE sweep · 1/2/3 shot · Q/E curl · C catalogue · N next end</div>
+  <div id="help">Mouse aim · hold + release throw · SPACE sweep · 1/2/3 shot · V decision board · Q/E curl · C catalogue · N next end</div>
 </div>
 <script type="module" src="./src/main-game.js"></script>
 </body>

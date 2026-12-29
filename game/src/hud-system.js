@@ -11,6 +11,7 @@ export function hudMarkup() {
   <aside id="rail-right" class="rail"></aside>
   <div id="catalogue-chip"><b>144</b><span>BOSS STONES<br>12 FAMILIES · <i id="unlocked-count">17</i> UNLOCKED<br>NEXT: KORAKEL 18x MASS</span></div>
   <div id="shot-preview"></div>
+  <section id="decision-board"></section>
   <div id="result-table"></div>
   <div id="shot-cards"></div>
   <nav id="toolbar"></nav>
@@ -92,6 +93,64 @@ export function renderShotPreview(choices, selected, gateCm) {
       <span>${c.key}</span><span>PWR ${Math.round(c.power * 100)}%</span>
       <span>CURL ${c.curl >= 0 ? "+" : ""}${Math.round(c.curl * 100)}</span>
       <b>${c.consequence}</b></div>`).join("");
+}
+// Decision board: the real choose-the-shot mode. A top-down sheet
+// plan with one simulated trajectory per choice, beside three
+// giant cards. Forecasts come from the physics, not from copy.
+const PLAN_COLORS = ["#ffd166", "#2ec4b6", "#ff8fa3"];
+function planX(z) { return 40 + (13.5 - z) / 24.7 * 440; }
+function planY(x) { return 200 + x * 32; }
+export function renderDecisionBoard(view, onPick, onThrow) {
+  const board = document.getElementById("decision-board");
+  if (!view.active) { board.innerHTML = ""; return; }
+  const houseY = planX(-8);
+  const rings = [72, 48, 29, 10].map((r, i) =>
+    `<circle cx="${houseY}" cy="200" r="${r}" fill="${["#2b6cb0", "#ffffff", "#d64545", "#ffffff"][i]}"/>`).join("");
+  const paths = view.forecasts.map((f, i) => {
+    const pts = f.path.map(([x, z]) => `${planX(z).toFixed(1)},${planY(x).toFixed(1)}`).join(" ");
+    const ex = Math.max(-4.9, Math.min(4.9, f.endStone[0]));
+    const ez = Math.max(-10.9, Math.min(13.2, f.endStone[1]));
+    return `<polyline points="${pts}" fill="none" stroke="${PLAN_COLORS[i]}" stroke-width="${i === view.choice ? 7 : 4}"
+      stroke-dasharray="12 7" stroke-linecap="round" opacity="${i === view.choice ? 1 : 0.75}"/>
+      <circle cx="${planX(ez)}" cy="${planY(ex)}" r="13" fill="#f4f7f9" stroke="${PLAN_COLORS[i]}" stroke-width="6"/>
+      <text x="${planX(ez) + 18}" y="${planY(ex) + 6}" font-size="24" font-weight="900" fill="${PLAN_COLORS[i]}">${"ABC"[i]}</text>`;
+  }).join("");
+  const stones = view.stones.filter((s) => !s.removed && !s.boss).map((s) =>
+    `<circle cx="${planX(s.z)}" cy="${planY(s.x)}" r="11" fill="${s.team === "us" ? "#ffd166" : "#ef476f"}" stroke="#123" stroke-width="3"/>`).join("");
+  const boss = view.boss;
+  const bossSvg = boss && !boss.removed ? `
+    <circle cx="${planX(boss.z)}" cy="${planY(boss.x)}" r="30" fill="#6b5d4f" stroke="#d64545" stroke-width="7"/>
+    <circle cx="${planX(boss.z) - 10}" cy="${planY(boss.x) - 6}" r="5" fill="#ffd166"/>
+    <circle cx="${planX(boss.z) + 10}" cy="${planY(boss.x) - 6}" r="5" fill="#ffd166"/>
+    <path d="M ${planX(boss.z) - 13} ${planY(boss.x) + 13} L ${planX(boss.z) - 6} ${planY(boss.x) + 5} L ${planX(boss.z)} ${planY(boss.x) + 13} L ${planX(boss.z) + 6} ${planY(boss.x) + 5} L ${planX(boss.z) + 13} ${planY(boss.x) + 13}" fill="none" stroke="#fff" stroke-width="4"/>
+    <text x="${planX(boss.z) - 38}" y="${planY(boss.x) - 44}" text-anchor="end" font-size="25" font-weight="900" fill="#7a1420">BARA 8x · ${view.gateCm} cm IN</text>` : "";
+  const cards = view.choices.map((c, i) => {
+    const f = view.forecasts[i];
+    return `<button class="decision-card${i === view.choice ? " selected" : ""}" data-pick="${i}"
+      style="--plan:${PLAN_COLORS[i]}">
+      <small>${c.key}</small><b>${c.title}</b><strong>${c.consequence}</strong>
+      <span class="decision-nums">PWR ${Math.round(c.power * 100)}% · CURL ${c.curl >= 0 ? "+" : ""}${Math.round(c.curl * 100)} · ${c.note}</span>
+      <span class="decision-sim">SIM: ${f.bossOut ? `BARA ${view.gateCm} cm IN → 0 cm · OUT · moved ${f.bossMovedCm} cm` : "BARA still in the house"} · stone ${f.stoneLabel}</span>
+      ${i === view.choice ? "<em>✓</em>" : ""}</button>`;
+  }).join("");
+  board.innerHTML = `
+    <div id="decision-plan">
+      <h3>SHEET PLAN · 3 LINES TO THE HOUSE</h3>
+      <svg viewBox="0 0 520 400" role="img" aria-label="Top-down sheet plan">
+        <rect x="24" y="34" width="472" height="332" rx="18" fill="#cfeaf6"/>
+        <line x1="${planX(6.5)}" y1="34" x2="${planX(6.5)}" y2="366" stroke="#2b6cb0" stroke-width="5"/>
+        <line x1="${planX(-11.2)}" y1="34" x2="${planX(-11.2)}" y2="366" stroke="#d64545" stroke-width="5"/>
+        ${rings}${stones}${paths}${bossSvg}
+        <circle cx="${planX(13.5)}" cy="200" r="13" fill="#f4f7f9" stroke="#123" stroke-width="4"/>
+        <text x="36" y="58" font-size="19" font-weight="900" fill="#0d2f45">HACK → HOUSE · END ${view.end}/8 · SCORE ${view.scoreUs}—${view.scoreBoss}</text>
+      </svg>
+    </div>
+    <div id="decision-cards">${cards}
+      <button id="decision-throw">THROW ${view.choices[view.choice].title} →</button>
+    </div>`;
+  board.querySelectorAll("[data-pick]").forEach((el) =>
+    el.addEventListener("click", () => onPick(Number(el.dataset.pick))));
+  board.querySelector("#decision-throw").addEventListener("click", onThrow);
 }
 // Consequence table: end-by-end audit of the match so far.
 export function renderResultTable(view) {

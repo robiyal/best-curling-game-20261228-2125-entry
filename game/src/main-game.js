@@ -1,9 +1,9 @@
 // PUSH THE GIANT OUT! — a full curling match where the rival skip's
 // first stone each end is a boss stone from the 144-stone catalogue.
 import { BOSS_CATALOGUE, unlockedBossCount, familyUnlockedCounts } from "./boss-catalogue-144.js";
-import { SHEET, makeStone, throwStone, stepPhysics, scoreEnd, bossInsideHouseCm } from "./curling-physics.js";
+import { SHEET, makeStone, throwStone, stepPhysics, scoreEnd, bossInsideHouseCm, distanceToButton } from "./curling-physics.js";
 import { createArena, syncStones, renderArena, setAimPreview } from "./arena-render.js";
-import { hudMarkup, renderRails, renderShotCards, renderToolbar, renderShotPreview, renderResultTable, renderCatalogue, showToast } from "./hud-system.js";
+import { hudMarkup, renderRails, renderShotCards, renderToolbar, renderShotPreview, renderDecisionBoard, renderResultTable, renderCatalogue, showToast } from "./hud-system.js";
 import { SHOT_CHOICES, aimAngleAt, aiShotPlan, describeEndResult } from "./shot-decision.js";
 
 const STONES_PER_TEAM = 4;
@@ -50,8 +50,36 @@ function applyChoice(index) {
 function currentTeam() {
   return state.turnOrder[state.turnIndex] || null;
 }
+// Forecast one choice by running the real physics on a cloned
+// field: trajectory, where BARA ends, where our stone ends.
+function forecastChoice(choice) {
+  const clones = state.stones.map((s) => ({ ...s, trail: [] }));
+  const bossClone = clones.find((s) => s.boss) || null;
+  const bossStart = bossClone ? [bossClone.x, bossClone.z] : [0, SHEET.houseZ];
+  const stone = makeStone("us", 0, SHEET.hackZ);
+  const tx = (state.boss && !state.boss.removed ? state.boss.x : 0) + choice.aimOffset;
+  throwStone(stone, aimAngleAt(0, SHEET.hackZ, tx, SHEET.houseZ), choice.power, choice.curl);
+  clones.push(stone);
+  const path = [[stone.x, stone.z]];
+  let steps = 0;
+  while (stepPhysics(clones, 1 / 60, choice.power > 0.8) && steps < 2400) {
+    steps++;
+    if (steps % 18 === 0) path.push([stone.x, stone.z]);
+  }
+  path.push([stone.x, stone.z]);
+  const bossAfterCm = bossClone && !bossClone.removed ? bossInsideHouseCm(bossClone) : 0;
+  return {
+    path,
+    endStone: [stone.x, stone.z],
+    bossAfterCm,
+    bossOut: bossAfterCm === 0,
+    bossMovedCm: bossClone ? Math.round(Math.hypot(bossClone.x - bossStart[0], bossClone.z - bossStart[1]) * 10) : 0,
+    stoneLabel: stone.removed ? "out of play" :
+      `ends ${Math.round(distanceToButton(stone) * 10)} cm from button`,
+  };
+}
 export function throwCurrent() {
-  if (state.phase !== "aim") return;
+  if (state.phase !== "aim" && state.phase !== "choose") return;
   const team = currentTeam();
   if (!team) return finishEnd();
   const stone = makeStone(team, 0, SHEET.hackZ);
@@ -123,7 +151,7 @@ function refreshHud() {
     state.phase === "choose" ? `BARA IS ${gateCm} cm INSIDE THE HOUSE` :
     state.phase === "end-result" ? "EVERY PUSH MOVED THE GIANT" : "KNOCK BARA OUT OF THE HOUSE";
   document.getElementById("shot-cards").style.display =
-    state.phase === "aim" || state.phase === "choose" ? "flex" : "none";
+    state.phase === "aim" ? "flex" : "none";
   renderRails({
     power: state.power, curl: state.curl, sweepHeat: state.sweepHeat,
     queue: BOSS_CATALOGUE.slice(1, 4), gateCm, throws: state.throws,
@@ -138,6 +166,13 @@ function refreshHud() {
     unlocked: unlockedBossCount(state.progress), hammer: state.hammer, end: state.end,
   }, (i) => { applyChoice(i); refreshHud(); });
   renderShotPreview(SHOT_CHOICES, state.choice, gateCm);
+  renderDecisionBoard({
+    active: state.phase === "choose",
+    choices: SHOT_CHOICES, choice: state.choice, gateCm,
+    forecasts: state.phase === "choose" ? SHOT_CHOICES.map(forecastChoice) : [],
+    stones: state.stones, boss: state.boss,
+    end: state.end, scoreUs: state.scoreUs, scoreBoss: state.scoreBoss,
+  }, (i) => { applyChoice(i); refreshHud(); }, () => throwCurrent());
   renderResultTable({
     history: state.endHistory, end: state.end, scoreUs: state.scoreUs,
     scoreBoss: state.scoreBoss, gateCm, throws: state.throws,
@@ -210,6 +245,9 @@ function bindInput() {
     if (key === "e") state.curl = Math.min(1, state.curl + 0.15);
     if (key === " ") { event.preventDefault(); state.sweeping = true; }
     if (key === "enter" && currentTeam() === "us") throwCurrent();
+    if (key === "v" && currentTeam() === "us" && (state.phase === "aim" || state.phase === "choose")) {
+      state.phase = state.phase === "choose" ? "aim" : "choose";
+    }
     if (key === "c") toggleCatalogue();
     if (key === "n" && state.phase === "end-result") startEnd(Math.min(TOTAL_ENDS, state.end + 1));
     refreshHud();
