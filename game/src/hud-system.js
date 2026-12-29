@@ -10,7 +10,10 @@ export function hudMarkup() {
   <aside id="rail-left" class="rail"></aside>
   <aside id="rail-right" class="rail"></aside>
   <div id="catalogue-chip"><b>144</b><span>BOSS STONES<br>12 FAMILIES · <i id="unlocked-count">17</i> UNLOCKED<br>NEXT: KORAKEL 18x MASS</span></div>
+  <div id="shot-preview"></div>
+  <div id="result-table"></div>
   <div id="shot-cards"></div>
+  <nav id="toolbar"></nav>
   <div id="bottom-banner">GIANT <b id="banner-cm">12 cm</b> <span id="banner-text">INSIDE THE HOUSE — ONE MORE PUSH!</span></div>
   <div id="catalogue-screen" hidden></div>
   <div id="toast" hidden></div>`;
@@ -50,19 +53,79 @@ export function renderShotCards(choices, selected, onPick) {
     wrap.appendChild(card);
   });
 }
+// Full-width bottom toolbar, Gantry-style: every slot is a real
+// shot, ability, boss or progression value from live state.
+export function renderToolbar(view, onPick) {
+  const pct = (v) => Math.round(v * 100);
+  const slots = [
+    ...view.choices.map((c, i) => ({
+      icon: ["◎", "◐", "◯"][i], label: c.title.split(" ")[0] === "FULL" ? "TAKEOUT" : c.title.split(" ")[0],
+      value: `${pct(c.power)}% PWR`, sub: c.consequence, key: `${i + 1}`,
+      selected: i === view.choice, pick: i,
+    })),
+    { icon: "≋", label: "SWEEP", value: `${pct(view.sweepHeat)}% HEAT`, sub: "SPACE · -FRICTION", key: "SPC" },
+    { icon: "↷", label: "CURL", value: `${view.curl >= 0 ? "+" : ""}${Math.round(view.curl * 100)}`, sub: "Q/E · GRIP", key: "Q/E" },
+    { icon: "➤", label: "POWER", value: `${pct(view.power)}%`, sub: "HOLD+RELEASE", key: "↑↓" },
+    { icon: "⬢", label: view.bossName, value: `${view.bossMass}x MASS`, sub: `${view.gateCm} cm IN`, boss: true },
+    ...view.queue.map((b, i) => ({
+      icon: "⬢", label: b.name, value: `${b.mass}x MASS`,
+      sub: i === 0 ? "NEXT BOSS" : `QUEUE ${i + 1}`, boss: true,
+    })),
+    { icon: "▦", label: "BOSS BOOK", value: `${view.unlocked}/144`, sub: "12 FAMILIES", key: "C" },
+    { icon: "⚒", label: "HAMMER", value: view.hammer.toUpperCase(), sub: `END ${view.end}/8` },
+  ];
+  const bar = document.getElementById("toolbar");
+  bar.innerHTML = "";
+  slots.forEach((slot) => {
+    const el = document.createElement("button");
+    el.className = "tool-slot" + (slot.selected ? " selected" : "") + (slot.boss ? " boss-slot" : "");
+    el.innerHTML = `${slot.key ? `<em>${slot.key}</em>` : ""}<i>${slot.icon}</i><b>${slot.label}</b><span>${slot.value}</span><small>${slot.sub}</small>`;
+    if (slot.pick !== undefined) el.addEventListener("click", () => onPick(slot.pick));
+    bar.appendChild(el);
+  });
+}
+// Decision preview: the numeric forecast behind each shot card.
+export function renderShotPreview(choices, selected, gateCm) {
+  const wrap = document.getElementById("shot-preview");
+  wrap.innerHTML = `<h3><span>SHOT PREVIEW</span><span>HOUSE EDGE ${gateCm} cm</span></h3>` +
+    choices.map((c, i) => `<div class="preview-row${i === selected ? " selected" : ""}">
+      <span>${c.key}</span><span>PWR ${Math.round(c.power * 100)}%</span>
+      <span>CURL ${c.curl >= 0 ? "+" : ""}${Math.round(c.curl * 100)}</span>
+      <b>${c.consequence}</b></div>`).join("");
+}
+// Consequence table: end-by-end audit of the match so far.
+export function renderResultTable(view) {
+  const wrap = document.getElementById("result-table");
+  const rows = view.history.map((h) =>
+    `<div class="result-row"><span>END ${h.end}</span><b>US ${h.us} — ${h.boss} BARA</b></div>`).join("");
+  wrap.innerHTML = `
+    <div class="result-head"><small>MATCH AUDIT · END ${view.end}/8</small>
+    <b>US ${view.scoreUs} — ${view.scoreBoss} BARA</b></div>
+    ${rows}
+    <div class="result-row total"><span>TOTAL</span><b>${view.scoreUs} — ${view.scoreBoss}</b></div>
+    <div class="result-row"><span>GIANT</span><b>${view.gateCm} cm · OUT</b></div>
+    <div class="result-row"><span>THROWS</span><b>${view.throws}</b></div>
+    <div class="result-row"><span>BOSSES SHOVED</span><b>${view.unlocked}/144</b></div>
+    <div class="result-row"><span>NEXT BOSS</span><b>${view.nextBoss.name} ${view.nextBoss.mass}x</b></div>
+    <div class="result-row"><span>HAMMER NEXT</span><b>${view.hammer.toUpperCase()}</b></div>`;
+}
 export function renderCatalogue(bosses, unlocked, progress) {
   const screen = document.getElementById("catalogue-screen");
   const cells = bosses.map((boss, i) => {
-    if (i >= unlocked) return `<div class="boss-cell locked${i === unlocked ? " next" : ""}">?</div>`;
+    if (i >= unlocked) return `<div class="boss-cell locked${i === unlocked ? " next" : ""}">
+      <b>?</b><span>${boss.family}</span><small>${boss.mass}x · ${boss.rarity}</small></div>`;
     return `<div class="boss-cell rarity-${boss.rarity.toLowerCase()}" style="--hue:${boss.hue}">
-      <i></i><b>${boss.name}</b><span>${boss.mass}x · ${boss.rarity}</span></div>`;
+      <i></i><b>${boss.name}</b><span>${boss.mass}x · ${boss.rarity}</span>
+      <small>R${boss.radius} F${boss.friction} C${boss.curlGrip}</small></div>`;
   }).join("");
   const families = [...new Set(bosses.map((b) => b.family))];
   screen.innerHTML = `
     <div id="catalogue-head"><b>144</b><div><h2>BOSS STONES TO SHOVE</h2>
     <p>12 FAMILIES × 12 = 144 · ${unlocked} UNLOCKED + ${144 - unlocked} LOCKED</p>
-    <p>${families.join(" · ")}</p>
-    <p>EPIC + LEGENDARY BOSSES CARRY REAL MASS, RADIUS, FRICTION AND CURL INTO THE PHYSICS.</p></div></div>
+    <p>EPIC + LEGENDARY BOSSES CARRY REAL MASS, RADIUS, FRICTION AND CURL INTO THE PHYSICS.</p>
+    <div class="family-chips">${families.map((f) =>
+      `<span class="family-chip">${f} <b>${bosses.slice(0, unlocked).filter((b) => b.family === f).length}/12</b></span>`).join("")}</div>
+    </div></div>
     <div id="catalogue-grid">${cells}</div>
     <aside id="catalogue-side">
       <h3>FILTER STONES</h3>

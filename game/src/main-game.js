@@ -3,7 +3,7 @@
 import { BOSS_CATALOGUE, unlockedBossCount, familyUnlockedCounts } from "./boss-catalogue-144.js";
 import { SHEET, makeStone, throwStone, stepPhysics, scoreEnd, bossInsideHouseCm } from "./curling-physics.js";
 import { createArena, syncStones, renderArena, setAimPreview } from "./arena-render.js";
-import { hudMarkup, renderRails, renderShotCards, renderCatalogue, showToast } from "./hud-system.js";
+import { hudMarkup, renderRails, renderShotCards, renderToolbar, renderShotPreview, renderResultTable, renderCatalogue, showToast } from "./hud-system.js";
 import { SHOT_CHOICES, aimAngleAt, aiShotPlan, describeEndResult } from "./shot-decision.js";
 
 const STONES_PER_TEAM = 4;
@@ -14,6 +14,7 @@ const state = {
   phase: "aim", choice: 0, angle: 0, power: 0.92, curl: 0.08,
   charging: false, sweeping: false, sweepHeat: 0, throws: 0,
   turnOrder: [], turnIndex: 0, catalogueOpen: false, drawCalls: 0,
+  endHistory: [],
 };
 const arena = createArena(document.getElementById("rink"));
 document.getElementById("hud").innerHTML = hudMarkup();
@@ -71,6 +72,11 @@ function finishEnd() {
   const bossOut = !state.boss || state.boss.removed || bossInsideHouseCm(state.boss) === 0;
   if (result.team === "us") state.scoreUs += result.points;
   if (result.team === "boss") state.scoreBoss += result.points;
+  state.endHistory.push({
+    end: state.end,
+    us: result.team === "us" ? result.points : 0,
+    boss: result.team === "boss" ? result.points : 0,
+  });
   if (bossOut && result.team === "us") {
     state.progress++;
     state.bossIndex++;
@@ -123,6 +129,20 @@ function refreshHud() {
     queue: BOSS_CATALOGUE.slice(1, 4), gateCm, throws: state.throws,
     familyProgress: familyProgress(), unlocked: unlockedBossCount(state.progress),
     bossX: state.boss ? state.boss.x : 0,
+  });
+  document.getElementById("hud").dataset.phase = state.phase;
+  renderToolbar({
+    choices: SHOT_CHOICES, choice: state.choice, sweepHeat: state.sweepHeat,
+    curl: state.curl, power: state.power, bossName: bossData.name,
+    bossMass: bossData.mass, gateCm, queue: BOSS_CATALOGUE.slice(1, 4),
+    unlocked: unlockedBossCount(state.progress), hammer: state.hammer, end: state.end,
+  }, (i) => { applyChoice(i); refreshHud(); });
+  renderShotPreview(SHOT_CHOICES, state.choice, gateCm);
+  renderResultTable({
+    history: state.endHistory, end: state.end, scoreUs: state.scoreUs,
+    scoreBoss: state.scoreBoss, gateCm, throws: state.throws,
+    unlocked: unlockedBossCount(state.progress),
+    nextBoss: BOSS_CATALOGUE[1], hammer: state.hammer,
   });
   renderCatalogue(BOSS_CATALOGUE, unlockedBossCount(state.progress), 17 + state.progress);
 }
@@ -207,6 +227,12 @@ function toggleCatalogue(force) {
 // screenshots: ?shot=1 action, 2 decision, 3 catalogue, 4 result.
 export function stageShot(shot) {
   state.scoreUs = 3; state.scoreBoss = 3; state.hammer = "us"; state.throws = 22;
+  state.sweepHeat = 0.78;
+  state.endHistory = [
+    { end: 1, us: 1, boss: 0 }, { end: 2, us: 0, boss: 1 },
+    { end: 3, us: 2, boss: 0 }, { end: 4, us: 0, boss: 1 },
+    { end: 5, us: 0, boss: 0 }, { end: 6, us: 0, boss: 1 },
+  ];
   startEnd(7);
   const guard = makeStone("boss", -2.1, SHEET.houseZ + 3.1);
   const draw = makeStone("us", 1.85, SHEET.houseZ + 1.5);
@@ -233,6 +259,7 @@ export function stageShot(shot) {
     winner.trail = [[0, 9], [0.1, 2], [0.2, -4], [0.25, SHEET.houseZ + 0.15]];
     state.stones.push(winner);
     state.scoreUs = 5;
+    state.endHistory.push({ end: 7, us: 2, boss: 0 });
     state.hammer = "boss";
     state.progress = 1;
     state.phase = "end-result";
