@@ -173,8 +173,8 @@ export function createArena(canvas) {
   scene.fog = new THREE.Fog(0xbfe3f5, 24, 72); // aerial perspective antar bidang
   // Kamera dekat: house + BARA subjek besar, tribun tepi frame.
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 120);
-  camera.position.set(-0.55, 5.9, 1.7);
-  camera.lookAt(0.2, 0.35, -7.7);
+  camera.position.set(-0.5, 5.75, 1.85);
+  camera.lookAt(0.15, 0.4, -7.65);
   const sun = new THREE.DirectionalLight(0xffc978, 4.1); // late-afternoon sun, named light
   sun.position.set(-10, 15, 6);
   sun.castShadow = true;
@@ -512,7 +512,7 @@ function addBackdrop(scene) {
 export function makeStoneMesh(stone) {
   const group = new THREE.Group();
   const isBoss = Boolean(stone.boss);
-  const r = stone.radius * (isBoss ? 1.92 : 1.55);
+  const r = stone.radius * (isBoss ? 2.06 : 1.55);
   const bodyMat = new THREE.MeshStandardMaterial({
     map: graniteTexture(isBoss ? stone.boss.hue : stone.team === "us" ? 190 : 8),
     bumpMap: graniteTexture(isBoss ? stone.boss.hue : stone.team === "us" ? 190 : 8), bumpScale: 0.5,
@@ -548,7 +548,7 @@ function addBossFace(group, r) {
   const dark = M(0x2d2a26, 0.6);
   const rock = new THREE.MeshStandardMaterial({ map: graniteTexture(24), roughness: 0.55 });
   for (const side of [-1, 1]) {
-    const eye = new THREE.Mesh(new THREE.SphereGeometry(r * 0.14, 14, 10),
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(r * 0.175, 14, 10),
       new THREE.MeshStandardMaterial({ color: 0xffd166, emissive: 0xdd8800, emissiveIntensity: 1.1 }));
     eye.position.set(side * r * 0.36, r * 1.02, r * 0.88);
     const brow = new THREE.Mesh(new THREE.BoxGeometry(r * 0.52, r * 0.15, r * 0.18), rock);
@@ -558,10 +558,10 @@ function addBossFace(group, r) {
     horn.position.set(side * r * 0.78, r * 1.3, -r * 0.1);
     horn.rotation.z = side * -0.55;
     const arm = new THREE.Mesh(new THREE.CapsuleGeometry(r * 0.2, r * 0.55, 5, 10), rock);
-    arm.position.set(side * r * 1.12, r * 0.72, r * 0.18);
-    arm.rotation.z = side * 0.5;
+    arm.position.set(side * r * 1.08, r * 1.02, r * 0.18);
+    arm.rotation.z = side * -0.65;
     const fist = new THREE.Mesh(new THREE.SphereGeometry(r * 0.3, 16, 12), rock);
-    fist.position.set(side * r * 1.34, r * 0.34, r * 0.42);
+    fist.position.set(side * r * 1.42, r * 1.38, r * 0.42);
     group.add(eye, brow, horn, arm, fist);
   }
   const mouth = new THREE.Mesh(new THREE.BoxGeometry(r * 0.78, r * 0.17, r * 0.14), dark);
@@ -587,7 +587,7 @@ function addBossFace(group, r) {
 }
 export function makeSweeper(shirtColor) {
   const group = new THREE.Group();
-  group.scale.setScalar(1.95);
+  group.scale.setScalar(2.08);
   const skin = M(0xb97a56, 0.62);
   const shirt = new THREE.MeshStandardMaterial({ map: graniteTexture(180), color: shirtColor, roughness: 0.72 });
   const pants = M(0x24425c, 0.75);
@@ -660,7 +660,10 @@ export function syncStones(arena, stones) {
       arena.stoneGroup.add(mesh);
     }
     mesh.visible = !stone.removed;
-    mesh.position.set(stone.x, 0, stone.z);
+    const bossOut = stone.boss && Math.hypot(stone.x, stone.z - SHEET.houseZ) > SHEET.houseRadius + stone.radius * 0.4;
+    mesh.position.set(stone.x, bossOut ? 0.38 : 0, stone.z);
+    mesh.rotation.z = bossOut ? 0.58 : 0;
+    mesh.rotation.x = bossOut ? -0.22 : 0;
     if (!stone.boss) mesh.rotation.y -= stone.spin * 0.02 * (stone.moving ? 1 : 0);
   }
   drawBrushTrails(arena, stones);

@@ -196,10 +196,10 @@ function placeSweepers() {
   } else {
     // Staging paritas gate: sweeper besar di foreground house,
     // menyapu brush trail menghadap BARA.
-    a.group.position.set(-2.45, 0, SHEET.houseZ + 5.1);
-    b.group.position.set(2.6, 0, SHEET.houseZ + 5.3);
-    a.group.rotation.y = -1.15;
-    b.group.rotation.y = 1.15;
+    a.group.position.set(-2.3, 0, SHEET.houseZ + 4.8);
+    b.group.position.set(2.45, 0, SHEET.houseZ + 5.0);
+    a.group.rotation.y = 0.42;
+    b.group.rotation.y = -0.42;
   }
 }
 let lastTime = performance.now();
@@ -293,9 +293,9 @@ export function stageShot(shot) {
     toggleCatalogue(true);
   }
   if (shot === 4) {
-    state.boss.x = -3.05;
-    state.boss.z = SHEET.houseZ - 1.15;
-    state.boss.trail = [[0.18, SHEET.houseZ + 0.1], [-1.1, SHEET.houseZ - 0.3], [-2.1, SHEET.houseZ - 0.8], [-3.05, SHEET.houseZ - 1.15]];
+    state.boss.x = -1.95;
+    state.boss.z = SHEET.houseZ - 1.65;
+    state.boss.trail = [[0.18, SHEET.houseZ + 0.1], [-1.1, SHEET.houseZ - 0.3], [-2.1, SHEET.houseZ - 0.8], [-1.95, SHEET.houseZ - 1.65]];
     const winner = makeStone("us", 0.25, SHEET.houseZ + 0.15);
     winner.trail = [[0, 9], [0.1, 2], [0.2, -4], [0.25, SHEET.houseZ + 0.15]];
     state.stones.push(winner);

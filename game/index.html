@@ -11,19 +11,19 @@
   #stage { position: relative; width: 100vw; height: 100vh; }
   #rink { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   #hud { position: absolute; inset: 0; pointer-events: none; color: #fff; }
-  #headline { position: absolute; top: 12px; left: 14px; background: #ffffff; color: #123a5c;
+  #headline { position: absolute; top: 12px; left: 14px; background: #fff3c4; color: #123a5c;
     border: 4px solid #c2410c; border-radius: 16px; padding: 10px 20px 12px; box-shadow: 0 6px 0 rgba(18,58,92,.35); }
-  #headline h1 { font-size: 54px; font-weight: 900; letter-spacing: .5px; line-height: 1; }
+  #headline h1 { font-size: 50px; font-weight: 900; letter-spacing: .5px; line-height: 1; }
   #headline p { color: #c2410c; font-weight: 900; font-size: 19px; margin-top: 5px; letter-spacing: 1px; }
   #boss-chip { position: absolute; top: 12px; right: 14px; background: #d62828; color: #fff;
     border: 4px solid #fff7e0; border-radius: 14px; padding: 9px 16px; text-align: right; box-shadow: 0 6px 0 rgba(122,20,32,.4); }
   #boss-chip b { display: block; font-size: 32px; color: #fff; }
   #boss-chip span { font-size: 15px; font-weight: 800; letter-spacing: .6px; }
   #score-strip { position: absolute; top: 122px; left: 16px; display: flex; gap: 8px; }
-  #score-strip span { background: #ffffff; color: #123a5c; border: 3px solid #123a5c; border-radius: 10px;
+  #score-strip span { background: #fff3c4; color: #123a5c; border: 3px solid #123a5c; border-radius: 10px;
     padding: 6px 13px; font-weight: 900; font-size: 20px; }
   #chip-hammer { color: #c2410c; }
-  .rail { position: absolute; top: 168px; width: 214px; background: rgba(255,243,196,.97); color: #123a5c;
+  .rail { position: absolute; top: 168px; width: 202px; background: rgba(255,243,196,.96); color: #123a5c;
     border: 3px solid #123a5c; border-radius: 16px; padding: 10px 14px; font-size: 16px; box-shadow: 0 5px 0 rgba(18,58,92,.3); }
   #rail-left { left: 14px; } #rail-right { right: 14px; top: 206px; }
   .rail h3 { color: #c2410c; font-size: 16px; letter-spacing: 1.2px; margin: 6px 0 4px; }
@@ -36,8 +36,8 @@
   .queue-row b { font-size: 20px; }
   .queue-row b { color: #c2410c; }
   .queue-row.total { border-top: 1px solid #57b7d6; margin-top: 3px; padding-top: 5px; }
-  .badge { white-space: nowrap; margin-top: 8px; border: 2px solid #0e7c86; background: #e0f5f2; border-radius: 8px; padding: 5px 8px;
-    font-weight: 900; font-size: 15px; display: flex; justify-content: space-between; }
+  .badge { white-space: normal; gap: 6px; margin-top: 8px; border: 2px solid #0e7c86; background: #e0f5f2; border-radius: 8px; padding: 5px 8px;
+    font-weight: 900; font-size: 13.5px; display: flex; justify-content: space-between; }
   .badge b { color: #c2410c; }
   #mini-map { position: relative; height: 42px; background: linear-gradient(#bfe6f4,#8fcbe8);
     border-radius: 8px; margin: 4px 0; overflow: hidden; }
@@ -50,7 +50,7 @@
   #catalogue-chip b { font-size: 56px; color: #ffd166; line-height: 1; }
   #catalogue-chip span { font-weight: 900; font-size: 17px; line-height: 1.35; }
   #catalogue-chip i { color: #2ec4b6; font-style: normal; }
-  #toolbar { position: absolute; left: 0; right: 0; bottom: 96px; height: 86px;
+  #toolbar { position: absolute; left: 0; right: 0; bottom: 108px; height: 86px;
     background: #ffe9b8; border-top: 3px solid #123a5c;
     display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; padding: 6px 10px;
     pointer-events: auto; }
@@ -93,7 +93,7 @@
   .decision-card.selected { background: linear-gradient(90deg, var(--plan) 0 18px, #ffd166 18px); box-shadow: 0 0 0 3px #c2410c inset; }
   .decision-card small { color: var(--plan); font-weight: 900; letter-spacing: 1.5px; font-size: 15px; }
   .decision-card b { display: inline; font-size: 34px; margin-left: 10px; }
-  .decision-card strong { display: block; color: #c2410c; font-size: 31px; line-height: 1.1; }
+  .decision-card strong { display: block; color: #c2410c; font-size: 38px; line-height: 1.1; }
   .decision-card span { display: block; font-size: 15.5px; font-weight: 800; color: #334155; margin-top: 2px; }
   .decision-card .decision-sim { color: #0e7c86; font-size: 16.5px; }
   .decision-card em { position: absolute; top: 10px; right: 14px; width: 38px; height: 38px; border-radius: 50%;
@@ -108,36 +108,36 @@
   #hud[data-phase="end-result"] #rail-right { display: none; }
   .result-head { text-align: center; border-bottom: 2px solid #57b7d6; padding-bottom: 7px; }
   .result-head small { color: #c2410c; font-weight: 900; letter-spacing: 1.5px; font-size: 14px; }
-  .result-head b { display: block; font-size: 58px; color: #c2410c; line-height: 1.05; }
+  .result-head b { display: block; font-size: 54px; color: #c2410c; line-height: 1.05; }
   .result-row { display: flex; justify-content: space-between; padding: 3px 2px;
     font-size: 17px; font-weight: 800; border-bottom: 1px solid rgba(87,183,214,.25); }
   .result-row b { color: #c2410c; }
   .result-row.total { font-size: 16px; border-top: 2px solid #57b7d6; }
-  #shot-cards { position: absolute; left: 50%; transform: translateX(-50%); bottom: 192px;
+  #shot-cards { position: absolute; left: 50%; transform: translateX(-50%); bottom: 202px;
     display: flex; gap: 12px; pointer-events: auto; }
   #hud[data-phase="choose"] .shot-card { width: 308px; padding: 15px 18px; }
   #hud[data-phase="choose"] .shot-card b { font-size: 29px; }
   #hud[data-phase="choose"] .shot-card strong { font-size: 24px; }
   #hud[data-phase="choose"] .shot-card span { font-size: 15px; }
-  .shot-card { position: relative; width: 268px; text-align: left; cursor: pointer; color: #123a5c;
-    background: #fff3c4; border: 4px solid #123a5c; border-radius: 14px; padding: 11px 15px; }
+  .shot-card { position: relative; width: 254px; text-align: left; cursor: pointer; color: #123a5c;
+    background: #fff3c4; border: 4px solid #123a5c; border-radius: 14px; padding: 8px 13px; }
   .shot-card.selected { border-color: #c2410c; background: #fff3c4; }
   .shot-card small { color: #0e7c86; font-weight: 900; letter-spacing: 1px; font-size: 15px; }
-  .shot-card b { display: block; font-size: 27px; margin: 2px 0; }
-  .shot-card strong { display: block; color: #c2410c; font-size: 24px; }
-  .shot-card span { display: block; font-size: 15.5px; margin-top: 3px; color: #334155; font-weight: 700; }
+  .shot-card b { display: block; font-size: 23px; margin: 2px 0; }
+  .shot-card strong { display: block; color: #c2410c; font-size: 21px; }
+  .shot-card span { display: block; font-size: 13.5px; margin-top: 3px; color: #334155; font-weight: 700; }
   .shot-card em { position: absolute; top: 8px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
     background: #2ec4b6; color: #063; font-style: normal; font-weight: 900; font-size: 20px;
     display: grid; place-items: center; }
-  #catalogue-footer { position: absolute; left: 0; right: 0; bottom: 54px; height: 42px;
+  #catalogue-footer { position: absolute; left: 0; right: 0; bottom: 66px; height: 42px;
     background: #123a5c; color: #fff; display: flex; align-items: center; justify-content: center;
     gap: 10px; font-size: 21px; font-weight: 900; letter-spacing: .5px; white-space: nowrap; }
   #catalogue-footer b { color: #ffd166; font-size: 27px; }
   #catalogue-footer i { color: #2ec4b6; font-style: normal; }
-  #bottom-banner { position: absolute; left: 0; right: 0; bottom: 0; height: 54px;
+  #bottom-banner { position: absolute; left: 0; right: 0; bottom: 0; height: 66px;
     background: #ffd166; color: #123a5c; border-top: 4px solid #c2410c; display: flex; align-items: center;
-    justify-content: center; gap: 12px; font-size: 30px; font-weight: 900; letter-spacing: .4px; white-space: nowrap; }
-  #bottom-banner b { color: #c2410c; font-size: 46px; }
+    justify-content: center; gap: 12px; font-size: 29px; font-weight: 900; letter-spacing: .4px; white-space: nowrap; }
+  #bottom-banner b { color: #c2410c; font-size: 68px; line-height: 1; }
   #catalogue-screen { position: absolute; inset: 0; color: #263238;
     background: linear-gradient(160deg,#ffe3a3,#f7c873 58%,#eda94e);
     display: grid; grid-template-columns: 232px 1fr 216px; gap: 13px; padding: 18px; pointer-events: auto; }
