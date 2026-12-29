@@ -139,10 +139,13 @@ function refreshHud() {
   document.getElementById("chip-score").textContent = `SCORE US ${state.scoreUs} — ${state.scoreBoss} BARA`;
   document.getElementById("chip-hammer").textContent = state.hammer === "us" ? "HAMMER US" : "HAMMER BARA";
   document.getElementById("unlocked-count").textContent = unlockedBossCount(state.progress);
-  document.getElementById("banner-cm").textContent = `${gateCm} cm`;
+  document.getElementById("footer-unlocked").textContent = unlockedBossCount(state.progress);
+  document.getElementById("footer-locked").textContent = 144 - unlockedBossCount(state.progress);
+  document.getElementById("banner-cm").textContent =
+    state.phase === "choose" ? "+12 cm" : `${gateCm} cm`;
   document.getElementById("banner-text").textContent =
-    state.phase === "end-result" ? "GIANT OUT — END WON!" :
-    state.phase === "choose" ? "CHOOSE THE SHOT THAT MOVES HIM" :
+    state.phase === "end-result" ? "OUT — END WON!" :
+    state.phase === "choose" ? "OUT — FULL TAKEOUT MOVES BARA" :
     "INSIDE THE HOUSE — ONE MORE PUSH!";
   document.getElementById("headline-title").textContent =
     state.phase === "choose" ? "CHOOSE THE SHOT!" :
@@ -193,8 +196,8 @@ function placeSweepers() {
   } else {
     // Staging paritas gate: sweeper besar di foreground house,
     // menyapu brush trail menghadap BARA.
-    a.group.position.set(-3.55, 0, SHEET.houseZ + 2.7);
-    b.group.position.set(3.7, 0, SHEET.houseZ + 3.1);
+    a.group.position.set(-2.45, 0, SHEET.houseZ + 5.1);
+    b.group.position.set(2.6, 0, SHEET.houseZ + 5.3);
     a.group.rotation.y = -1.15;
     b.group.rotation.y = 1.15;
   }
@@ -290,9 +293,9 @@ export function stageShot(shot) {
     toggleCatalogue(true);
   }
   if (shot === 4) {
-    state.boss.x = 3.1;
-    state.boss.z = SHEET.houseZ - 0.4;
-    state.boss.trail = [[0.18, SHEET.houseZ + 0.1], [1.2, SHEET.houseZ], [2.2, SHEET.houseZ - 0.25], [3.1, SHEET.houseZ - 0.4]];
+    state.boss.x = -3.05;
+    state.boss.z = SHEET.houseZ - 1.15;
+    state.boss.trail = [[0.18, SHEET.houseZ + 0.1], [-1.1, SHEET.houseZ - 0.3], [-2.1, SHEET.houseZ - 0.8], [-3.05, SHEET.houseZ - 1.15]];
     const winner = makeStone("us", 0.25, SHEET.houseZ + 0.15);
     winner.trail = [[0, 9], [0.1, 2], [0.2, -4], [0.25, SHEET.houseZ + 0.15]];
     state.stones.push(winner);

@@ -15,6 +15,7 @@ export function hudMarkup() {
   <div id="result-table"></div>
   <div id="shot-cards"></div>
   <nav id="toolbar"></nav>
+  <div id="catalogue-footer"><b>144</b> BOSS STONES <i>·</i> <b>12</b> FAMILIES <i>·</i> <b id="footer-unlocked">17</b> UNLOCKED <i>·</i> <b id="footer-locked">127</b> LOCKED <i>·</i> NEXT KORAKEL <b>18x</b></div>
   <div id="bottom-banner">GIANT <b id="banner-cm">12 cm</b> <span id="banner-text">INSIDE THE HOUSE — ONE MORE PUSH!</span></div>
   <div id="catalogue-screen" hidden></div>
   <div id="toast" hidden></div>`;
@@ -171,8 +172,8 @@ export function renderResultTable(view) {
 export function renderCatalogue(bosses, unlocked, progress) {
   const screen = document.getElementById("catalogue-screen");
   const cells = bosses.map((boss, i) => {
-    if (i >= unlocked) return `<div class="boss-cell locked${i === unlocked ? " next" : ""}">
-      <b>?</b><span>${boss.family}</span><small>${boss.mass}x · ${boss.rarity}</small></div>`;
+    if (i >= unlocked) return `<div class="boss-cell locked${i === unlocked ? " next" : ""}" style="--hue:${boss.hue}">
+      <i></i><b>${boss.family}</b><span>${boss.mass}x MASS</span><small>${boss.rarity}</small></div>`;
     return `<div class="boss-cell rarity-${boss.rarity.toLowerCase()}" style="--hue:${boss.hue}">
       <i></i><b>${boss.name}</b><span>${boss.mass}x · ${boss.rarity}</span>
       <small>R${boss.radius} F${boss.friction} C${boss.curlGrip}</small></div>`;

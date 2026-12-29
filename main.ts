@@ -1,6 +1,10 @@
 // Hand the game in: copy game/ and screenshots/ into the output
 // directory and write the dossier the judge reads. The output
 // directory itself is never deleted (it is a grader bind mount).
+// Revision 29 Dec 2026 (later): champion-class clean UI, larger
+// foreground subject, saturated ice, silhouette catalogue cells,
+// catalogue footer strip and giant consequence arc; gameplay,
+// physics and numbers unchanged.
 // Revision 29 Dec 2026: visual-parity staging pass — arena camera,
 // crowd/facades, boss volume and catalogue saturation raised to the
 // gate-v3 dossier class; gameplay, physics and numbers unchanged.

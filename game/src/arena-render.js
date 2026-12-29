@@ -21,15 +21,15 @@ function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 
 export function iceTexture() {
   return canvasTexture((g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#eaf7fd"); grad.addColorStop(0.5, "#c4e7f5"); grad.addColorStop(1, "#93c9e6");
+    grad.addColorStop(0, "#cdeffb"); grad.addColorStop(0.5, "#a5dcf5"); grad.addColorStop(1, "#7cc4ea");
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
     // pebble curling: ribuan titik es
     for (let i = 0; i < 9000; i++) {
-      g.fillStyle = `rgba(255,255,255,${0.12 + rnd() * 0.3})`;
+      g.fillStyle = `rgba(255,255,255,${0.05 + rnd() * 0.13})`;
       g.beginPath(); g.arc(rnd() * w, rnd() * h, 1 + rnd() * 2.2, 0, 7); g.fill();
     }
     for (let i = 0; i < 2600; i++) {
-      g.fillStyle = `rgba(70,130,175,${0.08 + rnd() * 0.16})`;
+      g.fillStyle = `rgba(70,130,175,${0.04 + rnd() * 0.08})`;
       g.fillRect(rnd() * w, rnd() * h, 2.6, 1.4);
     }
     // goresan sapuan + jejak batu melengkung
@@ -107,24 +107,24 @@ export function createArena(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.14;
+  renderer.toneMappingExposure = 1.34;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x87c7e8);
+  scene.background = new THREE.Color(0xa8dcf5);
   scene.fog = new THREE.Fog(0xaadcf2, 30, 62);
   // Kamera dekat: house + BARA subjek besar, tribun tepi frame.
-  const camera = new THREE.PerspectiveCamera(52, 16 / 9, 0.1, 120);
-  camera.position.set(-0.9, 7.7, 2.9);
-  camera.lookAt(0.25, 0.1, -7.3);
-  const sun = new THREE.DirectionalLight(0xffe3b3, 3.1);
+  const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 120);
+  camera.position.set(-0.55, 5.9, 1.7);
+  camera.lookAt(0.2, 0.35, -7.7);
+  const sun = new THREE.DirectionalLight(0xffe3b3, 3.7);
   sun.position.set(-10, 15, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -15; sun.shadow.camera.right = 15;
   sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -15;
-  scene.add(sun, new THREE.HemisphereLight(0xd6efff, 0x8a6a4a, 1.0));
+  scene.add(sun, new THREE.HemisphereLight(0xeaf7ff, 0xb08954, 1.45));
 
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(46, 40),
-    new THREE.MeshStandardMaterial({ map: graniteTexture(205), color: 0x5f8aa5, roughness: 0.9 }));
+    new THREE.MeshStandardMaterial({ map: graniteTexture(205), color: 0x9fc6d8, roughness: 0.9 }));
   apron.rotation.x = -Math.PI / 2; apron.position.set(0, -0.06, -3);
   apron.receiveShadow = true;
   scene.add(apron);
@@ -233,7 +233,7 @@ function addStandsAndBoards(scene) {
     dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1);
     dummy.updateMatrix();
     tiers.setMatrixAt(n, dummy.matrix);
-    tiers.setColorAt(n, color.set(row % 2 ? 0x2c5f7c : 0x1f4a63));
+    tiers.setColorAt(n, color.set(row % 2 ? 0x57b7d6 : 0x2b7ea6));
     n++;
   }
   tiers.receiveShadow = true;
@@ -252,7 +252,7 @@ function addStandsAndBoards(scene) {
     dummy.scale.setScalar(0.92 + rnd() * 0.3);
     dummy.updateMatrix();
     bodies.setMatrixAt(n, dummy.matrix);
-    bodies.setColorAt(n, color.setHSL(rnd(), 0.68, 0.52));
+    bodies.setColorAt(n, color.setHSL(rnd(), 0.78, 0.62));
     dummy.position.y = y + 0.52 * dummy.scale.y;
     dummy.updateMatrix();
     heads.setMatrixAt(n, dummy.matrix);
@@ -307,7 +307,7 @@ function addFlagsAndLamps(scene) {
 export function makeStoneMesh(stone) {
   const group = new THREE.Group();
   const isBoss = Boolean(stone.boss);
-  const r = stone.radius * (isBoss ? 1.5 : 1.55);
+  const r = stone.radius * (isBoss ? 1.92 : 1.55);
   const bodyMat = new THREE.MeshStandardMaterial({
     map: graniteTexture(isBoss ? stone.boss.hue : stone.team === "us" ? 190 : 8),
     roughness: 0.46, metalness: 0.05,
@@ -376,7 +376,7 @@ function addBossFace(group, r) {
 }
 export function makeSweeper(shirtColor) {
   const group = new THREE.Group();
-  group.scale.setScalar(1.5);
+  group.scale.setScalar(1.95);
   const skin = M(0xb97a56, 0.62);
   const shirt = new THREE.MeshStandardMaterial({ map: graniteTexture(180), color: shirtColor, roughness: 0.72 });
   const pants = M(0x24425c, 0.75);
