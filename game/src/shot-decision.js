@@ -1,17 +1,25 @@
-// The three shots worth playing against a boss on the button, each
-// with the numeric consequence the player is really choosing between.
+// The three shots worth playing with the giant 12 cm from the edge.
+// Every one trades something away; none is pre-picked. The % on the
+// card is Monte Carlo over the real physics (see main-game.js),
+// scored against each shot's own goal below.
 export const SHOT_CHOICES = [
   {
-    key: "A · TAKEOUT", title: "FULL TAKEOUT", consequence: "+12 cm · BARA OUT",
-    note: "Hit the giant square, sweep hard", power: 0.92, curl: 0.08, aimOffset: 0,
+    key: "1", title: "SMASH", goal: "OUT",
+    pro: "Bara leaves the house",
+    con: "Your stone bounces away too",
+    power: 0.92, curl: 0.08, aimOffset: 0, color: "#ff5a3c",
   },
   {
-    key: "B · FREEZE", title: "FREEZE SHOT", consequence: "+4 cm · STILL IN",
-    note: "Nudge him, he keeps the button", power: 0.58, curl: -0.35, aimOffset: 0.16,
+    key: "2", title: "STICK", goal: "STICKS",
+    pro: "Your stone stays and scores",
+    con: "Bara may hang on inside",
+    power: 0.38, curl: 0, aimOffset: 0, color: "#f0a500",
   },
   {
-    key: "C · DRAW", title: "DRAW TO BUTTON", consequence: "GUARD · NO MOVE",
-    note: "Safe stone, Bara stays winning", power: 0.46, curl: 0.55, aimOffset: -0.5,
+    key: "3", title: "BLOCK", goal: "GUARDS",
+    pro: "Guards the house front",
+    con: "Bara stays winning for now",
+    power: 0.44, curl: 0, aimOffset: 0, color: "#2ec4b6",
   },
 ];
 export function aimAngleAt(fromX, fromZ, targetX, targetZ) {
@@ -26,8 +34,9 @@ export function aiShotPlan(stones, boss, skill) {
     curl: ((stones.length * 53) % 10) / 10 - 0.5,
   };
 }
+// Always from the player's side of the sheet.
 export function describeEndResult(result, bossOut) {
   if (!result.team) return "BLANK END — NOBODY SCORES";
-  if (result.team === "us") return bossOut ? `END WON ${result.points} PTS — GIANT OUT!` : `END WON ${result.points} PTS`;
-  return `BARA TAKES ${result.points} PTS — HE KEEPS THE HOUSE`;
+  if (result.team === "us") return bossOut ? `YOU WIN THE END ${result.points} PTS — GIANT OUT!` : `YOU WIN THE END ${result.points} PTS`;
+  return `BARA WINS THE END ${result.points} PTS — HE KEEPS THE HOUSE`;
 }
