@@ -21,7 +21,7 @@ function rnd() { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 
 export function iceTexture() {
   return canvasTexture((g, w, h) => {
     const grad = g.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, "#cdeffb"); grad.addColorStop(0.5, "#a5dcf5"); grad.addColorStop(1, "#7cc4ea");
+    grad.addColorStop(0, "#4fc3f2"); grad.addColorStop(0.5, "#1593d8"); grad.addColorStop(1, "#066fae");
     g.fillStyle = grad; g.fillRect(0, 0, w, h);
     // pebble curling: ribuan titik es
     for (let i = 0; i < 9000; i++) {
@@ -53,9 +53,9 @@ export function iceTexture() {
 }
 export function graniteTexture(hue) {
   return canvasTexture((g, w, h) => {
-    g.fillStyle = `hsl(${hue},16%,52%)`; g.fillRect(0, 0, w, h);
+    g.fillStyle = `hsl(${hue},34%,50%)`; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 5200; i++) {
-      g.fillStyle = `hsla(${hue},20%,${26 + rnd() * 52}%,0.6)`;
+      g.fillStyle = `hsla(${hue},42%,${24 + rnd() * 54}%,0.65)`;
       g.fillRect(rnd() * w, rnd() * h, 3.4, 3.4);
     }
     g.strokeStyle = "rgba(32,28,26,0.8)"; g.lineWidth = 3;
@@ -107,30 +107,30 @@ export function createArena(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.34;
+  renderer.toneMappingExposure = 1.22;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xa8dcf5);
-  scene.fog = new THREE.Fog(0xaadcf2, 30, 62);
+  scene.background = new THREE.Color(0x35a8e8);
+  scene.fog = new THREE.Fog(0x7cc8ef, 34, 78);
   // Kamera dekat: house + BARA subjek besar, tribun tepi frame.
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 120);
   camera.position.set(-0.55, 5.9, 1.7);
   camera.lookAt(0.2, 0.35, -7.7);
-  const sun = new THREE.DirectionalLight(0xffe3b3, 3.7);
+  const sun = new THREE.DirectionalLight(0xffc978, 4.1); // late-afternoon sun, named light
   sun.position.set(-10, 15, 6);
   sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -15; sun.shadow.camera.right = 15;
   sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -15;
-  scene.add(sun, new THREE.HemisphereLight(0xeaf7ff, 0xb08954, 1.45));
+  scene.add(sun, new THREE.HemisphereLight(0xbfe9ff, 0x8a5a2b, 1.15));
 
   const apron = new THREE.Mesh(new THREE.PlaneGeometry(46, 40),
-    new THREE.MeshStandardMaterial({ map: graniteTexture(205), color: 0x9fc6d8, roughness: 0.9 }));
+    new THREE.MeshStandardMaterial({ map: graniteTexture(190), bumpMap: graniteTexture(190), bumpScale: 0.6, color: 0x2fa8a0, roughness: 0.9 }));
   apron.rotation.x = -Math.PI / 2; apron.position.set(0, -0.06, -3);
   apron.receiveShadow = true;
   scene.add(apron);
   const ice = new THREE.Mesh(
     new THREE.BoxGeometry(SHEET.halfWidth * 2 + 1.7, 0.22, 31),
-    new THREE.MeshStandardMaterial({ map: iceTexture(), roughness: 0.3, metalness: 0.05 }),
+    new THREE.MeshStandardMaterial({ map: iceTexture(), bumpMap: iceTexture(), bumpScale: 0.35, roughness: 0.28, metalness: 0.05 }),
   );
   ice.position.set(0, -0.11, 0.5);
   ice.receiveShadow = true;
@@ -140,6 +140,7 @@ export function createArena(canvas) {
   addFacades(scene);
   addStandsAndBoards(scene);
   addFlagsAndLamps(scene);
+  addBackdrop(scene);
   const stoneGroup = new THREE.Group();
   scene.add(stoneGroup);
   const trailGroup = new THREE.Group();
@@ -193,21 +194,21 @@ function addSheetLines(scene) {
   }
 }
 function addFacades(scene) {
-  const signs = [["CURLING", "#e8b06a", "#0e7c86"], ["BARA", "#d98c6a", "#7a1f2b"],
-    ["HOUSE", "#a8c8b8", "#175e7a"], ["HAMMER", "#e8d29a", "#b45309"],
-    ["SHEET", "#c9a8c8", "#5b3a8a"], ["CLUB", "#9ab8d8", "#123a5c"],
-    ["144", "#e8c39a", "#c2410c"]];
+  const signs = [["CURLING", "#f59e0b", "#0e7c86"], ["BARA", "#e4572e", "#7a1f2b"],
+    ["HOUSE", "#2ec4b6", "#175e7a"], ["HAMMER", "#ffd166", "#b45309"],
+    ["SHEET", "#9b5de5", "#5b3a8a"], ["CLUB", "#4361ee", "#123a5c"],
+    ["144", "#ef476f", "#c2410c"]];
   const awnings = [];
   signs.forEach(([sign, base, accent], i) => {
     const hgt = 6.4 + (i % 3) * 1.1;
     const tex = facadeTexture(base, sign, accent);
     const side = M(new THREE.Color(base).multiplyScalar(0.82), 0.85);
-    const front = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 });
-    const b = new THREE.Mesh(new THREE.BoxGeometry(4.1, hgt, 2.4),
-      [side, side, side, side, front, side]);
+    const front = new THREE.MeshStandardMaterial({ map: tex, bumpMap: tex, bumpScale: 0.4, roughness: 0.85 });
+    const b = new THREE.Mesh(new THREE.BoxGeometry(4.1, hgt, 2.4), side);
     b.position.set(-12.3 + i * 4.1, hgt / 2 - 0.2, -15.8);
-    b.receiveShadow = true;
-    scene.add(b);
+    const face = new THREE.Mesh(new THREE.PlaneGeometry(4.1, hgt), front);
+    face.position.set(b.position.x, b.position.y, -14.58);
+    scene.add(b, face);
     awnings.push([b.position.x, accent]);
   });
   const awn = new THREE.InstancedMesh(new THREE.BoxGeometry(4.3, 0.16, 1.1), M(0xffffff, 0.7), awnings.length);
@@ -233,7 +234,7 @@ function addStandsAndBoards(scene) {
     dummy.rotation.set(0, 0, 0); dummy.scale.setScalar(1);
     dummy.updateMatrix();
     tiers.setMatrixAt(n, dummy.matrix);
-    tiers.setColorAt(n, color.set(row % 2 ? 0x57b7d6 : 0x2b7ea6));
+    tiers.setColorAt(n, color.set(row % 2 ? 0xff8c42 : 0x118ab2));
     n++;
   }
   tiers.receiveShadow = true;
@@ -252,7 +253,7 @@ function addStandsAndBoards(scene) {
     dummy.scale.setScalar(0.92 + rnd() * 0.3);
     dummy.updateMatrix();
     bodies.setMatrixAt(n, dummy.matrix);
-    bodies.setColorAt(n, color.setHSL(rnd(), 0.78, 0.62));
+    bodies.setColorAt(n, color.setHSL(rnd(), 0.92, 0.56));
     dummy.position.y = y + 0.52 * dummy.scale.y;
     dummy.updateMatrix();
     heads.setMatrixAt(n, dummy.matrix);
@@ -266,12 +267,10 @@ function addStandsAndBoards(scene) {
   ads.forEach(([text, bg, fg], i) => {
     for (const side of [i % 2 ? 1 : -1]) {
       const tex = boardTexture(text, bg, fg);
-      const edge = M(new THREE.Color(bg), 0.65);
-      const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6 });
-      const board = new THREE.Mesh(new THREE.BoxGeometry(0.16, 1.15, 5.4),
-        side > 0 ? [edge, face, edge, edge, edge, edge] : [face, edge, edge, edge, edge, edge]);
+      const face = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.6, side: THREE.DoubleSide });
+      const board = new THREE.Mesh(new THREE.PlaneGeometry(5.4, 1.15), face);
       board.position.set(side * 6.05, 0.72, -11.5 + i * 6.2);
-      board.rotation.y = side * -0.16;
+      board.rotation.y = Math.PI / 2 + side * -0.16;
       
       scene.add(board);
     }
@@ -304,12 +303,54 @@ function addFlagsAndLamps(scene) {
   });
   scene.add(poles, bulbs);
 }
+
+function addBackdrop(scene) {
+  // Fifth depth plane: snow peaks, pine ridge, sun disc, clouds
+  // behind the facades — instanced, four draw calls total.
+  const dummy = new THREE.Object3D();
+  const color = new THREE.Color();
+  const peaks = new THREE.InstancedMesh(new THREE.ConeGeometry(6, 11, 5),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9, flatShading: true }), 9);
+  for (let i = 0; i < 9; i++) {
+    dummy.position.set(-30 + i * 7.5, 3.4 + (i % 3), -34 - (i % 2) * 5);
+    dummy.rotation.set(0, i * 0.7, 0);
+    dummy.scale.set(1, 0.85 + (i % 3) * 0.28, 1);
+    dummy.updateMatrix();
+    peaks.setMatrixAt(i, dummy.matrix);
+    peaks.setColorAt(i, color.set(i % 2 ? 0x5b8dd9 : 0x7fb2e5));
+  }
+  const pines = new THREE.InstancedMesh(new THREE.ConeGeometry(0.85, 3.1, 7),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85, flatShading: true }), 64);
+  for (let i = 0; i < 64; i++) {
+    const side = i % 2 ? 1 : -1;
+    dummy.position.set(side * (13.5 + rnd() * 7), 1.3, -20 + rnd() * 30);
+    dummy.rotation.set(0, rnd() * 3, 0);
+    dummy.scale.setScalar(0.8 + rnd() * 0.9);
+    dummy.updateMatrix();
+    pines.setMatrixAt(i, dummy.matrix);
+    pines.setColorAt(i, color.setHSL(0.36 + rnd() * 0.05, 0.85, 0.3 + rnd() * 0.16));
+  }
+  const sunDisc = new THREE.Mesh(new THREE.CircleGeometry(2.6, 32),
+    new THREE.MeshBasicMaterial({ color: 0xffd166 }));
+  sunDisc.position.set(-17, 12.5, -38);
+  const clouds = new THREE.InstancedMesh(new THREE.SphereGeometry(1.6, 12, 9),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, flatShading: true }), 14);
+  for (let i = 0; i < 14; i++) {
+    dummy.position.set(-26 + i * 4 + rnd() * 2, 11 + rnd() * 4, -36 + rnd() * 4);
+    dummy.rotation.set(0, 0, 0);
+    dummy.scale.set(1.7 + rnd(), 0.55, 1);
+    dummy.updateMatrix();
+    clouds.setMatrixAt(i, dummy.matrix);
+  }
+  scene.add(peaks, pines, sunDisc, clouds);
+}
 export function makeStoneMesh(stone) {
   const group = new THREE.Group();
   const isBoss = Boolean(stone.boss);
   const r = stone.radius * (isBoss ? 1.92 : 1.55);
   const bodyMat = new THREE.MeshStandardMaterial({
     map: graniteTexture(isBoss ? stone.boss.hue : stone.team === "us" ? 190 : 8),
+    bumpMap: graniteTexture(isBoss ? stone.boss.hue : stone.team === "us" ? 190 : 8), bumpScale: 0.5,
     roughness: 0.46, metalness: 0.05,
   });
   const profile = [[0.01, 0], [r * 1.08, 0], [r * 1.05, r * 0.34], [r, r * 0.72],
@@ -381,7 +422,7 @@ export function makeSweeper(shirtColor) {
   const shirt = new THREE.MeshStandardMaterial({ map: graniteTexture(180), color: shirtColor, roughness: 0.72 });
   const pants = M(0x24425c, 0.75);
   const torso = new THREE.Mesh(new THREE.CapsuleGeometry(0.27, 0.46, 6, 14), shirt);
-  torso.position.y = 0.98; torso.rotation.x = 0.38; torso.castShadow = true;
+  torso.position.y = 0.98; torso.rotation.x = 0.38;
   const faceTex = canvasTexture((g, w, h) => {
     g.fillStyle = "#b97a56"; g.fillRect(0, 0, w, h);
     g.fillStyle = "#1c1c1c";
@@ -399,7 +440,7 @@ export function makeSweeper(shirtColor) {
   }, 256, 256);
   const head = new THREE.Mesh(new THREE.SphereGeometry(0.27, 22, 16),
     new THREE.MeshStandardMaterial({ map: faceTex, roughness: 0.62 }));
-  head.position.set(0, 1.58, -0.14); head.castShadow = true;
+  head.position.set(0, 1.58, -0.14);
   const cap = new THREE.Mesh(new THREE.SphereGeometry(0.29, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), M(shirtColor, 0.65));
   cap.position.set(0, 1.66, -0.14);
   group.add(torso, head, cap);

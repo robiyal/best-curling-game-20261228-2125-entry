@@ -25,21 +25,20 @@ export function renderRails(state) {
   const right = document.getElementById("rail-right");
   const pct = (v) => Math.max(0, Math.min(100, Math.round(v)));
   left.innerHTML = `
-    <h3>SHOT SYSTEM</h3>
+    <h3>◎ SHOT SYSTEM</h3>
     ${meterRow("POWER", pct(state.power * 100))}
     ${meterRow("CURL", pct(50 + state.curl * 50))}
     ${meterRow("SWEEP", pct(state.sweepHeat * 100))}
-    <h3>NEXT BOSSES</h3>
-    ${state.queue.map((b, i) => `<div class="queue-row"><span>${i + 1} ${b.name}</span><b>${b.mass}x</b></div>`).join("")}
+    <h3>⬢ NEXT BOSSES</h3>
+    ${state.queue.map((b, i) => `<div class="queue-row"><span>⬢ ${b.name}</span><b>${b.mass}x</b></div>`).join("")}
     <div class="badge">★ GATE BREAKER <b>${state.gateCm}cm</b></div>
     <div class="badge">★ NO RETREAT <b>${state.throws}</b></div>`;
   right.innerHTML = `
-    <h3>BOSS BOOK</h3>
+    <h3>▦ BOSS BOOK</h3>
     ${state.familyProgress.map(([name, got]) => `<div class="queue-row"><span>${name}</span><b>${got}/12</b></div>`).join("")}
     <div class="queue-row total"><span>+6 FAMILIES</span><b>${state.unlocked}/144</b></div>
-    <h3>SHEET MAP</h3>
-    <div id="mini-map"><i id="mini-boss" style="left:${50 + state.bossX * 7}%"></i><em></em></div>
-    <div class="queue-row"><span>HOUSE EDGE</span><b>${state.gateCm} cm</b></div>`;
+    <h3>⌖ SHEET MAP</h3>
+    <div id="mini-map"><i id="mini-boss" style="left:${50 + state.bossX * 7}%"></i><em></em></div>`;
 }
 function meterRow(label, value) {
   return `<div class="meter"><span>${label}</span><b>${value}%</b><i><em style="width:${value}%"></em></i></div>`;
@@ -61,19 +60,19 @@ export function renderToolbar(view, onPick) {
   const pct = (v) => Math.round(v * 100);
   const slots = [
     ...view.choices.map((c, i) => ({
-      icon: ["◎", "◐", "◯"][i], label: c.title.split(" ")[0] === "FULL" ? "TAKEOUT" : c.title.split(" ")[0],
-      value: `${pct(c.power)}% PWR`, sub: c.consequence, key: `${i + 1}`,
+      icon: ["◎", "◐", "◯"][i], label: c.title.split(" ")[0] === "FULL" ? "TAKE" : c.title.split(" ")[0],
+      value: `${pct(c.power)}%`, sub: c.consequence, key: `${i + 1}`,
       selected: i === view.choice, pick: i,
     })),
-    { icon: "≋", label: "SWEEP", value: `${pct(view.sweepHeat)}% HEAT`, sub: "SPACE · -FRICTION", key: "SPC" },
+    { icon: "≋", label: "SWEEP", value: `${pct(view.sweepHeat)}%`, sub: "SPACE · -FRICTION", key: "SPC" },
     { icon: "↷", label: "CURL", value: `${view.curl >= 0 ? "+" : ""}${Math.round(view.curl * 100)}`, sub: "Q/E · GRIP", key: "Q/E" },
     { icon: "➤", label: "POWER", value: `${pct(view.power)}%`, sub: "HOLD+RELEASE", key: "↑↓" },
-    { icon: "⬢", label: view.bossName, value: `${view.bossMass}x MASS`, sub: `${view.gateCm} cm IN`, boss: true },
+    { icon: "⬢", label: view.bossName, value: `${view.bossMass}x`, sub: `${view.gateCm} cm IN`, boss: true },
     ...view.queue.map((b, i) => ({
-      icon: "⬢", label: b.name, value: `${b.mass}x MASS`,
+      icon: "⬢", label: b.name, value: `${b.mass}x`,
       sub: i === 0 ? "NEXT BOSS" : `QUEUE ${i + 1}`, boss: true,
     })),
-    { icon: "▦", label: "BOSS BOOK", value: `${view.unlocked}/144`, sub: "12 FAMILIES", key: "C" },
+    { icon: "▦", label: "BOOK", value: `${view.unlocked}/144`, sub: "12 FAMILIES", key: "C" },
     { icon: "⚒", label: "HAMMER", value: view.hammer.toUpperCase(), sub: `END ${view.end}/8` },
   ];
   const bar = document.getElementById("toolbar");
@@ -81,7 +80,7 @@ export function renderToolbar(view, onPick) {
   slots.forEach((slot) => {
     const el = document.createElement("button");
     el.className = "tool-slot" + (slot.selected ? " selected" : "") + (slot.boss ? " boss-slot" : "");
-    el.innerHTML = `${slot.key ? `<em>${slot.key}</em>` : ""}<i>${slot.icon}</i><b>${slot.label}</b><span>${slot.value}</span><small>${slot.sub}</small>`;
+    el.innerHTML = `<i>${slot.icon}</i><b>${slot.label}</b><span>${slot.value}</span>`; el.title = slot.sub || "";
     if (slot.pick !== undefined) el.addEventListener("click", () => onPick(slot.pick));
     bar.appendChild(el);
   });
@@ -138,7 +137,7 @@ export function renderDecisionBoard(view, onPick, onThrow) {
     <div id="decision-plan">
       <h3>SHEET PLAN · 3 LINES TO THE HOUSE</h3>
       <svg viewBox="0 0 520 400" role="img" aria-label="Top-down sheet plan">
-        <rect x="24" y="34" width="472" height="332" rx="18" fill="#cfeaf6"/>
+        <rect x="24" y="34" width="472" height="332" rx="18" fill="#56c2ee"/>
         <line x1="${planX(6.5)}" y1="34" x2="${planX(6.5)}" y2="366" stroke="#2b6cb0" stroke-width="5"/>
         <line x1="${planX(-11.2)}" y1="34" x2="${planX(-11.2)}" y2="366" stroke="#d64545" stroke-width="5"/>
         ${rings}${stones}${paths}${bossSvg}
