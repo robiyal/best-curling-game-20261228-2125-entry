@@ -1,6 +1,9 @@
 // Hand the game in: copy game/ and screenshots/ into the output
 // directory and write the dossier the judge reads. The output
 // directory itself is never deleted (it is a grader bind mount).
+// Revision 29 Dec 2026: visual-parity staging pass — arena camera,
+// crowd/facades, boss volume and catalogue saturation raised to the
+// gate-v3 dossier class; gameplay, physics and numbers unchanged.
 import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { buildDossier } from "./vendor/makefun-game.ts";

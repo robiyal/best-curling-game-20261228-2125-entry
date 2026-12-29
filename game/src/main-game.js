@@ -136,10 +136,12 @@ function placeSweepers() {
     a.brush.rotation.y = wiggle;
     b.brush.rotation.y = -wiggle;
   } else {
-    a.group.position.set(-2.9, 0, SHEET.houseZ + 2.2);
-    b.group.position.set(3.0, 0, SHEET.houseZ + 2.5);
-    a.group.rotation.y = 0.3;
-    b.group.rotation.y = -0.3;
+    // Staging paritas gate: sweeper besar di foreground house,
+    // menyapu brush trail menghadap BARA.
+    a.group.position.set(-3.55, 0, SHEET.houseZ + 2.7);
+    b.group.position.set(3.7, 0, SHEET.houseZ + 3.1);
+    a.group.rotation.y = -1.15;
+    b.group.rotation.y = 1.15;
   }
 }
 let lastTime = performance.now();
@@ -211,7 +213,11 @@ export function stageShot(shot) {
   const freeze = makeStone("us", -1.7, SHEET.houseZ - 1.1);
   const rival = makeStone("boss", 2.35, SHEET.houseZ - 1.5);
   draw.trail = [[0.2, 9], [0.7, 4], [1.1, -1], [1.35, SHEET.houseZ + 1.15]];
-  state.stones.push(guard, draw, freeze, rival);
+  guard.trail = [[-0.4, 8], [-1.2, 2], [-1.9, -3], [-2.1, SHEET.houseZ + 3.1]];
+  const wingA = makeStone("us", -3.4, SHEET.houseZ - 0.6);
+  const wingB = makeStone("boss", 3.6, SHEET.houseZ + 2.6);
+  const spare = makeStone("us", -1.15, SHEET.houseZ + 4.6);
+  state.stones.push(guard, draw, freeze, rival, wingA, wingB, spare);
   if (shot === 2) {
     state.phase = "choose";
     applyChoice(0);

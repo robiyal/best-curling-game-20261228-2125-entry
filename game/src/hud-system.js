@@ -60,7 +60,9 @@ export function renderCatalogue(bosses, unlocked, progress) {
   const families = [...new Set(bosses.map((b) => b.family))];
   screen.innerHTML = `
     <div id="catalogue-head"><b>144</b><div><h2>BOSS STONES TO SHOVE</h2>
-    <p>12 FAMILIES × 12 = 144 · ${unlocked} UNLOCKED + ${144 - unlocked} LOCKED</p></div></div>
+    <p>12 FAMILIES × 12 = 144 · ${unlocked} UNLOCKED + ${144 - unlocked} LOCKED</p>
+    <p>${families.join(" · ")}</p>
+    <p>EPIC + LEGENDARY BOSSES CARRY REAL MASS, RADIUS, FRICTION AND CURL INTO THE PHYSICS.</p></div></div>
     <div id="catalogue-grid">${cells}</div>
     <aside id="catalogue-side">
       <h3>FILTER STONES</h3>
@@ -71,7 +73,7 @@ export function renderCatalogue(bosses, unlocked, progress) {
       ${families.map((f) => `<div class="queue-row"><span>${f}</span><b>${bosses.slice(0, unlocked).filter((b) => b.family === f).length}/12</b></div>`).join("")}
       <h3>NEXT QUEUE</h3>
       ${bosses.slice(unlocked, unlocked + 3).map((b) => `<div class="queue-row"><span>${b.name}</span><b>${b.mass}x</b></div>`).join("")}
-      <p class="catalogue-note">KNOCK BARA OUT TO REACH ${progress}/144</p>
+      <p class="catalogue-note">KNOCK BARA OUT TO REACH ${progress + 1}/144</p>
     </aside>`;
 }
 export function showToast(text) {
