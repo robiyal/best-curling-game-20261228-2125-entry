@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PUSH THE GIANT OUT! — 144 boss stones to shove</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%232b6cb0'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23d64545'/%3E%3C/svg%3E">
+<style>
+  * { box-sizing: border-box; margin: 0; font-family: Arial, Helvetica, sans-serif; }
+  body { background: #0d2f45; overflow: hidden; }
+  #stage { position: relative; width: 100vw; height: 100vh; }
+  #rink { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  #hud { position: absolute; inset: 0; pointer-events: none; color: #fff; }
+  #headline { position: absolute; top: 14px; left: 16px; background: rgba(8,32,52,.92);
+    border: 3px solid #ffd166; border-radius: 14px; padding: 10px 18px 12px; }
+  #headline h1 { font-size: 40px; font-weight: 900; letter-spacing: .5px; line-height: 1; }
+  #headline p { color: #9fd8ef; font-weight: 800; font-size: 15px; margin-top: 5px; letter-spacing: 1px; }
+  #boss-chip { position: absolute; top: 14px; right: 16px; background: rgba(90,20,28,.94);
+    border: 3px solid #ff8fa3; border-radius: 12px; padding: 9px 14px; text-align: right; }
+  #boss-chip b { display: block; font-size: 24px; color: #ffd166; }
+  #boss-chip span { font-size: 12px; font-weight: 800; letter-spacing: .6px; }
+  #score-strip { position: absolute; top: 104px; left: 16px; display: flex; gap: 8px; }
+  #score-strip span { background: rgba(8,32,52,.9); border: 2px solid #57b7d6; border-radius: 9px;
+    padding: 6px 11px; font-weight: 900; font-size: 16px; }
+  #chip-hammer { color: #ffd166; }
+  .rail { position: absolute; top: 150px; width: 188px; background: rgba(7,30,48,.88);
+    border: 2px solid rgba(87,183,214,.8); border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+  #rail-left { left: 14px; } #rail-right { right: 14px; top: 196px; }
+  .rail h3 { color: #ffd166; font-size: 13px; letter-spacing: 1px; margin: 7px 0 5px; }
+  .rail h3:first-child { margin-top: 0; }
+  .meter { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; margin: 5px 0; font-weight: 800; }
+  .meter i { grid-column: 1 / -1; height: 9px; background: #173d57; border-radius: 5px; overflow: hidden; }
+  .meter em { display: block; height: 100%; background: linear-gradient(90deg,#2ec4b6,#ffd166,#ef476f); }
+  .queue-row { display: flex; justify-content: space-between; padding: 2.5px 0; font-weight: 700; }
+  .queue-row b { color: #ffd166; }
+  .queue-row.total { border-top: 1px solid #57b7d6; margin-top: 3px; padding-top: 5px; }
+  .badge { margin-top: 7px; border: 1.5px solid #2ec4b6; border-radius: 8px; padding: 5px 8px;
+    font-weight: 900; font-size: 12px; display: flex; justify-content: space-between; }
+  .badge b { color: #ffd166; }
+  #mini-map { position: relative; height: 54px; background: linear-gradient(#bfe6f4,#8fcbe8);
+    border-radius: 8px; margin: 4px 0; overflow: hidden; }
+  #mini-map em { position: absolute; right: 16%; top: 8px; width: 34px; height: 34px; border-radius: 50%;
+    border: 6px solid #2b6cb0; outline: 5px solid #d64545; outline-offset: -13px; background: #fff; }
+  #mini-boss { position: absolute; top: 20px; width: 15px; height: 15px; border-radius: 50%;
+    background: #5b5348; border: 3px solid #d64545; transform: translateX(-50%); }
+  #catalogue-chip { position: absolute; right: 16px; top: 104px; display: flex; gap: 10px; align-items: center;
+    background: rgba(8,32,52,.92); border: 3px solid #2ec4b6; border-radius: 13px; padding: 7px 14px; }
+  #catalogue-chip b { font-size: 42px; color: #ffd166; line-height: 1; }
+  #catalogue-chip span { font-weight: 900; font-size: 14px; line-height: 1.35; }
+  #catalogue-chip i { color: #2ec4b6; font-style: normal; }
+  #shot-cards { position: absolute; left: 50%; transform: translateX(-50%); bottom: 64px;
+    display: flex; gap: 12px; pointer-events: auto; }
+  .shot-card { position: relative; width: 252px; text-align: left; cursor: pointer; color: #fff;
+    background: rgba(9,38,60,.94); border: 3px solid #46617a; border-radius: 14px; padding: 11px 14px; }
+  .shot-card.selected { border-color: #ffd166; background: rgba(84,58,8,.96); }
+  .shot-card small { color: #9fd8ef; font-weight: 900; letter-spacing: 1px; }
+  .shot-card b { display: block; font-size: 23px; margin: 2px 0; }
+  .shot-card strong { display: block; color: #ffd166; font-size: 19px; }
+  .shot-card span { display: block; font-size: 13px; margin-top: 3px; color: #d7eef8; }
+  .shot-card em { position: absolute; top: 8px; right: 12px; width: 30px; height: 30px; border-radius: 50%;
+    background: #2ec4b6; color: #063; font-style: normal; font-weight: 900; font-size: 20px;
+    display: grid; place-items: center; }
+  #bottom-banner { position: absolute; left: 0; right: 0; bottom: 0; height: 52px;
+    background: rgba(6,26,42,.96); border-top: 3px solid #ffd166; display: flex; align-items: center;
+    justify-content: center; gap: 12px; font-size: 27px; font-weight: 900; letter-spacing: .4px; }
+  #bottom-banner b { color: #ffd166; font-size: 34px; }
+  #catalogue-screen { position: absolute; inset: 0; background: #f4ead2; color: #263238;
+    display: grid; grid-template-columns: 250px 1fr 230px; gap: 16px; padding: 22px; pointer-events: auto; }
+  #catalogue-screen[hidden] { display: none; }
+  #catalogue-head b { font-size: 92px; color: #c2410c; line-height: .95; }
+  #catalogue-head h2 { font-size: 27px; line-height: 1.1; }
+  #catalogue-head p { font-weight: 800; margin-top: 8px; line-height: 1.5; }
+  #catalogue-grid { display: grid; grid-template-columns: repeat(12, 1fr); gap: 6px; align-content: start; }
+  .boss-cell { aspect-ratio: 1.25; border-radius: 9px; background: hsl(var(--hue,210),55%,84%);
+    border: 2px solid hsl(var(--hue,210),45%,55%); display: flex; flex-direction: column;
+    align-items: center; justify-content: center; padding: 2px; text-align: center; overflow: hidden; }
+  .boss-cell i { width: 22px; height: 22px; border-radius: 50%; background: hsl(var(--hue),30%,45%);
+    border: 4px solid hsl(var(--hue),70%,40%); }
+  .boss-cell b { font-size: 10.5px; line-height: 1.05; margin-top: 2px; }
+  .boss-cell span { font-size: 9.5px; font-weight: 800; color: #7a4a12; }
+  .boss-cell.locked { background: #e7ddc4; border-color: #c9b98f; color: #a08c5a;
+    font-size: 24px; font-weight: 900; }
+  .boss-cell.locked.next { border-color: #c2410c; border-width: 3px; color: #c2410c; }
+  .rarity-legend { outline: 3px solid #f2b134; }
+  #catalogue-side { background: rgba(9,38,60,.95); color: #fff; border-radius: 14px; padding: 14px; font-size: 14px; }
+  #catalogue-side h3 { color: #ffd166; margin: 12px 0 5px; font-size: 14px; letter-spacing: 1px; }
+  #catalogue-side h3:first-child { margin-top: 0; }
+  .catalogue-note { margin-top: 14px; font-weight: 900; color: #2ec4b6; line-height: 1.45; }
+  #toast { position: absolute; left: 50%; top: 42%; transform: translate(-50%,-50%);
+    background: rgba(8,32,52,.95); border: 4px solid #ffd166; border-radius: 16px;
+    padding: 18px 30px; font-size: 34px; font-weight: 900; }
+  #help { position: absolute; left: 50%; transform: translateX(-50%); top: 14px; white-space: nowrap; font-size: 13px; font-weight: 800;
+    background: rgba(8,32,52,.82); padding: 6px 10px; border-radius: 8px; }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.module.min.js" } }
+</script>
+</head>
+<body>
+<div id="stage">
+  <canvas id="rink" width="1280" height="720"></canvas>
+  <div id="hud"></div>
+  <div id="help">Mouse aim · hold + release throw · SPACE sweep · 1/2/3 shot · Q/E curl · C catalogue · N next end</div>
+</div>
+<script type="module" src="./src/main-game.js"></script>
+</body>
+</html>
