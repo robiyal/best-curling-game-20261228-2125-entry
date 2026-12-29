@@ -7,6 +7,7 @@ export function hudMarkup() {
   <div id="boss-tag" hidden>BARA 8x</div>
   <button id="pause-btn" title="Pause (Esc)">&#10073;&#10073;</button>
   <div id="score-chip" hidden>US 5-3</div>
+  <div id="sys-chips"></div>
   <section id="shot-cards" hidden></section>
   <section id="next-row" hidden></section>
   <div id="strip">144 BOSSES &middot; 12 FAMILIES</div>
@@ -38,6 +39,21 @@ export function renderShotCards(choices, percents, selected, onPick, onThrow) {
   throwBtn.disabled = selected === null;
   throwBtn.addEventListener("click", onThrow);
   wrap.appendChild(throwBtn);
+}
+// Big clean system evidence at the frame edge: end, hammer, score,
+// unlocked count and the next boss — all from the one game state,
+// icon + number only, no micro text.
+export function renderSysChips(view) {
+  const wrap = document.getElementById("sys-chips");
+  wrap.innerHTML = `
+    <div class="sys-chip"><span>END</span><b>${view.end}/${view.totalEnds}</b></div>
+    <div class="sys-chip"><span>SCORE</span><b>${view.scoreUs}-${view.scoreBoss}</b></div>
+    <div class="sys-chip"><span>HAMMER</span><b>${view.hammer === "us" ? "US" : "BARA"}</b></div>
+    <div class="sys-chip gold"><span>BOSSES</span><b>${view.unlocked}/144</b></div>
+    <div class="sys-chip red"><span>NEXT</span><b>${view.nextName} ${view.nextMass}x</b></div>`;
+  const strip = document.getElementById("strip");
+  strip.textContent =
+    `144 BOSSES · 12 FAMILIES · ${view.unlocked} UNLOCKED · ${144 - view.unlocked} LOCKED · NEXT ${view.nextName} ${view.nextMass}x`;
 }
 export function hideShotCards() {
   document.getElementById("shot-cards").hidden = true;

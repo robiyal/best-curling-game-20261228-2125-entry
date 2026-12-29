@@ -14,7 +14,7 @@ import {
 } from "./arena-render.js";
 import {
   hudMarkup, renderShotCards, hideShotCards, renderNextRow, hideNextRow,
-  renderPauseMenu, renderCatalogue, showToast,
+  renderPauseMenu, renderCatalogue, showToast, renderSysChips,
 } from "./hud-system.js";
 import { SHOT_CHOICES, aimAngleAt, aiShotPlan, describeEndResult } from "./shot-decision.js";
 
@@ -206,6 +206,12 @@ function refreshHud() {
   if (state.phase === "end-result") {
     renderNextRow(bossQueue(5), () => startEnd(Math.min(TOTAL_ENDS, state.end + 1)));
   } else hideNextRow();
+  renderSysChips({
+    end: state.end, totalEnds: TOTAL_ENDS, scoreUs: state.scoreUs,
+    scoreBoss: state.scoreBoss, hammer: state.hammer,
+    unlocked: unlockedBossCount(state.progress),
+    nextName: bossQueue(1)[0].name, nextMass: bossQueue(1)[0].mass,
+  });
   renderPauseMenu({
     scoreUs: state.scoreUs, scoreBoss: state.scoreBoss, end: state.end,
     totalEnds: TOTAL_ENDS, hammer: state.hammer, bossName: bossData().name,

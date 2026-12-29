@@ -39,9 +39,9 @@ function iceTexture() {
 // Volcanic rock: dark red basalt split by glowing cracks.
 function volcanicTexture() {
   return canvasTexture((g, w, h) => {
-    g.fillStyle = "#7e1d12"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#b93a22"; g.fillRect(0, 0, w, h);
     for (let i = 0; i < 4200; i++) {
-      g.fillStyle = `hsla(${6 + rnd() * 16},${55 + rnd() * 35}%,${16 + rnd() * 30}%,0.7)`;
+      g.fillStyle = `hsla(${6 + rnd() * 16},${55 + rnd() * 35}%,${24 + rnd() * 34}%,0.7)`;
       g.fillRect(rnd() * w, rnd() * h, 4, 4);
     }
     for (let i = 0; i < 22; i++) {
@@ -66,16 +66,75 @@ function graniteTexture(hue) {
   }, 384, 384);
 }
 
+// Distant arena depth: tiered crowd silhouettes, light towers and
+// pennant strings behind the house. All instanced/merged, no text.
+function addBackdrop(scene) {
+  const dummy = new THREE.Object3D();
+  const crowdGeo = new THREE.SphereGeometry(0.34, 8, 6);
+  const crowdMat = new THREE.MeshStandardMaterial({ roughness: 0.9 });
+  const rows = 5, perRow = 46;
+  const crowd = new THREE.InstancedMesh(crowdGeo, crowdMat, rows * perRow);
+  const palette = [0x2a9d8f, 0xe9c46a, 0xe76f51, 0x457b9d, 0xf4f1de, 0x9b5de5];
+  let idx = 0;
+  for (let r = 0; r < rows; r++) {
+    for (let i = 0; i < perRow; i++) {
+      dummy.position.set(-17 + i * 0.74 + (r % 2) * 0.3, 1.5 + r * 0.95, -21 - r * 1.5);
+      dummy.scale.set(1, 1.25, 1);
+      dummy.updateMatrix();
+      crowd.setMatrixAt(idx, dummy.matrix);
+      crowd.setColorAt(idx, new THREE.Color(palette[(i + r * 3) % palette.length]));
+      idx++;
+    }
+  }
+  scene.add(crowd);
+  const stand = new THREE.Mesh(new THREE.BoxGeometry(38, 6.5, 1.2), M(0x2a8ca3, 0.9));
+  stand.position.set(0, 2.6, -24.5);
+  scene.add(stand);
+  for (const side of [-1, 1]) {
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.2, 11, 8), M(0x33566b, 0.7));
+    pole.position.set(side * 13.5, 5.5, -18);
+    scene.add(pole);
+    const lamp = new THREE.Mesh(
+      new THREE.SphereGeometry(0.85, 14, 10),
+      new THREE.MeshBasicMaterial({ color: 0xfff3b0 }),
+    );
+    lamp.position.set(side * 13.5, 11.2, -18);
+    scene.add(lamp);
+  }
+  // Pennant string across the far end.
+  const flagGeo = new THREE.ConeGeometry(0.42, 1.1, 3);
+  const flags = new THREE.InstancedMesh(flagGeo, new THREE.MeshStandardMaterial({ roughness: 0.8 }), 25);
+  for (let i = 0; i < 25; i++) {
+    const t = i / 24;
+    dummy.position.set(-15 + t * 30, 8.6 - Math.sin(t * Math.PI) * 1.1, -19.5);
+    dummy.rotation.set(Math.PI, 0, 0);
+    dummy.scale.set(1, 1, 0.25);
+    dummy.updateMatrix();
+    flags.setMatrixAt(i, dummy.matrix);
+    flags.setColorAt(i, new THREE.Color(palette[i % palette.length]));
+  }
+  scene.add(flags);
+}
+
 export function createArena(canvas) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
   renderer.setPixelRatio(Math.min(1.5, window.devicePixelRatio || 1));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.28;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x11161c);
-  scene.fog = new THREE.Fog(0x11161c, 26, 60);
+  // Bright controlled arena gradient: deep teal sky to warm horizon,
+  // so the red giant and yellow stone still own the frame.
+  scene.background = canvasTexture((g, w, h) => {
+    const grad = g.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, "#2e8fb0"); grad.addColorStop(0.45, "#7cc9d8");
+    grad.addColorStop(0.78, "#f2c979"); grad.addColorStop(1, "#f7e3b0");
+    g.fillStyle = grad; g.fillRect(0, 0, w, h);
+    g.fillStyle = "rgba(255,244,200,0.9)";
+    g.beginPath(); g.arc(w * 0.82, h * 0.2, 46, 0, Math.PI * 2); g.fill();
+  }, 512, 512);
+  scene.fog = new THREE.Fog(0x9fd3dd, 30, 78);
   const camera = new THREE.PerspectiveCamera(42, 16 / 10, 0.1, 120);
   const arena = {
     renderer, scene, camera, shake: 0, framing: "game",
@@ -91,12 +150,12 @@ export function createArena(canvas) {
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.camera.left = -11; sun.shadow.camera.right = 11;
   sun.shadow.camera.top = 12; sun.shadow.camera.bottom = -12;
-  scene.add(sun, new THREE.HemisphereLight(0xd8ecf7, 0x141a21, 0.95));
+  scene.add(sun, new THREE.HemisphereLight(0xeaf7ff, 0x8a6a4a, 1.25));
   const rim = new THREE.DirectionalLight(0xff8a4a, 0.55);
   rim.position.set(4, 5, -16);
   scene.add(rim);
 
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(70, 60), new THREE.MeshBasicMaterial({ color: 0x11161c }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(90, 70), new THREE.MeshBasicMaterial({ color: 0x7fb8c4 }));
   floor.rotation.x = -Math.PI / 2; floor.position.set(0, -0.24, -4);
   scene.add(floor);
   const iceTex = iceTexture();
@@ -109,16 +168,18 @@ export function createArena(canvas) {
   scene.add(ice);
   addHouseRings(scene);
   addSheetLines(scene);
-  // Plain dark side boards: depth cue, nothing to read.
+  // Bright arena boards + distant crowd/lights: depth planes that
+  // stay behind the one focus. Instanced, no text to read.
   for (const side of [-1, 1]) {
-    const board = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.05, 30), M(0x1d2733, 0.9));
+    const board = new THREE.Mesh(new THREE.BoxGeometry(0.5, 1.05, 30), M(side < 0 ? 0x0e7c86 : 0xc93a2e, 0.75));
     board.position.set(side * (SHEET.halfWidth + 1.05), 0.52, 0.5);
     board.receiveShadow = true;
     scene.add(board);
-    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.09, 30), M(0x39434f, 0.7));
-    cap.position.set(side * (SHEET.halfWidth + 1.05), 1.08, 0.5);
+    const cap = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.12, 30), M(0xffd23c, 0.6));
+    cap.position.set(side * (SHEET.halfWidth + 1.05), 1.1, 0.5);
     scene.add(cap);
   }
+  addBackdrop(scene);
   arena.stoneGroup = new THREE.Group();
   arena.trailGroup = new THREE.Group();
   arena.laneGroup = new THREE.Group();
