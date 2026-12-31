@@ -21,7 +21,9 @@ export function buildBossCatalogue144() {
       bosses.push({
         id: rank * 12 + family,
         family: BOSS_FAMILIES[family],
-        name: NAME_ROOTS[(family + rank) % 12] + " " + NAME_TAILS[(family * 5 + rank) % 12],
+        // Root+tail pairing is a bijection over the 12x12 grid, so all
+        // 144 boss stones carry a distinct name in the catalogue.
+        name: NAME_ROOTS[(family + rank) % 12] + " " + NAME_TAILS[(family * 2 + rank) % 12],
         mass: Math.round((4 + tier * 1.35 + family * 0.22) * 10) / 10,
         radius: Math.round((0.62 + tier * 0.035) * 100) / 100,
         friction: Math.round((0.9 + ((family + rank) % 5) * 0.06) * 100) / 100,

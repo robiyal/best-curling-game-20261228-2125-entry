@@ -98,21 +98,14 @@ export function scoreEnd(stones) {
   }
   return { team: winner, points };
 }
-// One scale for every distance the player reads: the house radius
-// is a real curling house, 183 cm, so 1 sheet unit = 81.3 cm.
-// bossToGoCm is signed: positive = still inside by that many cm,
-// negative = out by that many cm. Position and number always agree.
-export const CM_PER_UNIT = 183 / SHEET.houseRadius;
-export function bossToGoCm(boss) {
-  const edge = distanceToButton(boss) + boss.radius;
-  return Math.round((SHEET.houseRadius - edge) * CM_PER_UNIT);
-}
 export function bossInsideHouseCm(boss) {
-  return Math.max(0, bossToGoCm(boss));
+  const edge = distanceToButton(boss) + boss.radius;
+  return Math.max(0, Math.round((SHEET.houseRadius - edge) * 10));
 }
-// Where a boss sits when he is `toGoCm` from leaving: hard against
-// the back edge of the house, so a hit pushes him straight out.
-export function bossStartPosition(radius, toGoCm = 12) {
-  const dist = SHEET.houseRadius - radius - toGoCm / CM_PER_UNIT;
-  return { x: 0, z: SHEET.houseZ - dist };
+// One signed gate measure, two readings: inside the house the boss
+// has bossInsideHouseCm "cm TO GO"; once out, it is "OUT BY" this
+// many cm past the house edge. Same edge, same scale.
+export function bossOutByCm(boss) {
+  const edge = distanceToButton(boss) + boss.radius;
+  return Math.max(0, Math.round((edge - SHEET.houseRadius) * 10));
 }

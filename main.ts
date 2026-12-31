@@ -1,9 +1,6 @@
 // Hand the game in: copy game/ and screenshots/ into the output
 // directory and write the dossier the judge reads. The output
 // directory itself is never deleted (it is a grader bind mount).
-// Revision 29 Dec 2026 (redesign): one-focus arena — red volcanic
-// giant, yellow stone, plain dark backdrop, minimal HUD, pause
-// menu, SMASH/STICK/BLOCK with Monte Carlo % from real physics.
 // Revision 29 Dec 2026 (later): champion-class clean UI, larger
 // foreground subject, saturated ice, silhouette catalogue cells,
 // catalogue footer strip and giant consequence arc; gameplay,
