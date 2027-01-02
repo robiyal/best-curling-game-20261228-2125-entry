@@ -150,8 +150,8 @@ function refreshHud() {
   document.getElementById("boss-name").textContent = `${bossData.name} · ${bossData.mass}x MASS`;
   document.getElementById("boss-state").textContent =
     state.phase === "end-result"
-      ? `${gateCm > 0 ? "STILL IN THE HOUSE" : "OUT OF THE HOUSE"} · END ${state.scoreUs > state.scoreBoss ? "WON" : "LOST"}`
-      : "ON THE BUTTON · WINNING THE END";
+      ? `${gateCm > 0 ? "STILL IN" : "OUT"} · END ${state.scoreUs > state.scoreBoss ? "WON" : "LOST"}`
+      : "WINNING THE END";
   document.getElementById("chip-end").textContent = `END ${state.end}/${TOTAL_ENDS}`;
   document.getElementById("chip-score").textContent = `SCORE US ${state.scoreUs} — ${state.scoreBoss} BARA`;
   document.getElementById("chip-hammer").textContent = state.hammer === "us" ? "HAMMER US" : "HAMMER BARA";
@@ -161,14 +161,14 @@ function refreshHud() {
   document.getElementById("banner-cm").textContent = gateLabel;
   document.getElementById("banner-text").textContent =
     state.phase === "end-result" ? `— END ${state.scoreUs > state.scoreBoss ? "WON" : "LOST"}!` :
-    state.phase === "choose" ? "— FULL TAKEOUT MOVES BARA OUT" :
-    "INSIDE THE HOUSE — ONE MORE PUSH!";
+    state.phase === "choose" ? "— TAKEOUT MOVES HIM OUT" :
+    "INSIDE — ONE MORE PUSH!";
   document.getElementById("headline-title").textContent =
     state.phase === "choose" ? "CHOOSE THE SHOT!" :
     state.phase === "end-result" ? "BARA IS OUT!" : "PUSH THE GIANT OUT!";
   document.getElementById("headline-sub").textContent =
-    state.phase === "choose" ? `${gateLabel} — BARA INSIDE THE HOUSE` :
-    state.phase === "end-result" ? "EVERY PUSH MOVED THE GIANT" : "KNOCK BARA OUT OF THE HOUSE";
+    state.phase === "choose" ? `${gateLabel} — BARA INSIDE` :
+    state.phase === "end-result" ? "THE GIANT IS OUT!" : "KNOCK HIM OUT!";
   document.getElementById("shot-cards").style.display =
     state.phase === "aim" ? "flex" : "none";
   renderShotCards(SHOT_CHOICES, state.choice, (i) => { applyChoice(i); refreshHud(); });

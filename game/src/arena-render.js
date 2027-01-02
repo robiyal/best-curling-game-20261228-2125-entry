@@ -175,8 +175,8 @@ export function createArena(canvas) {
   scene.fog = new THREE.Fog(0xbfe3f5, 24, 72); // aerial perspective antar bidang
   // Kamera dekat: house + BARA subjek besar, tribun tepi frame.
   const camera = new THREE.PerspectiveCamera(50, 16 / 9, 0.1, 120);
-  camera.position.set(-0.5, 5.75, 1.85);
-  camera.lookAt(0.15, 0.4, -7.65);
+  camera.position.set(-0.5, 6.6, 3.4);
+  camera.lookAt(0.15, 0.2, -7.8);
   const sun = new THREE.DirectionalLight(0xffc978, 4.1); // late-afternoon sun, named light
   sun.position.set(-10, 15, 6);
   sun.castShadow = true;
